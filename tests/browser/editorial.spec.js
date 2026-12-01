@@ -10,9 +10,12 @@ test('홍보 기간에는 히어로 다음에 공식 포스터를 표시하고 �
 }) => {
   await page.clock.setFixedTime(new Date('2026-12-01T03:00:00Z'))
   await page.goto('./')
-  await expect(page.locator('#koreanzombie a[href^="tel:"]')).toBeVisible()
+  // 모바일은 히어로 대신 하단 고정 바가 상담 연락을 제공한다.
   await expect(
-    page.locator('#koreanzombie a[href="https://zfnofficial.com/upcoming"]'),
+    page
+      .locator('#koreanzombie .call-action, .bottom-bar .call-action')
+      .filter({ visible: true })
+      .first(),
   ).toBeVisible()
   const events = page.locator('#zfn')
   await expect(page.locator('#koreanzombie + .site-content > section:first-child')).toHaveAttribute(
@@ -63,7 +66,7 @@ test('홍보 기간에는 히어로 다음에 공식 포스터를 표시하고 �
   await expect(page).toHaveURL(/\/zfn$/)
   await expect(events.getByRole('heading', { level: 2 })).toBeInViewport()
   await page.getByRole('button', { name: '메뉴', exact: true }).click()
-  await page.getByRole('dialog').getByRole('combobox').selectOption('en')
+  await page.getByRole('dialog').getByRole('button', { name: 'English' }).click()
   await checkPoster(
     'Official poster for TAL',
     'Ticketlink',
@@ -100,29 +103,21 @@ test('홈의 주요 구간 제목은 같은 서체와 크기 체계를 따른다
   for (const style of styles) expect(style).toEqual(styles[0])
 })
 
-test('스크롤한 구간의 제목은 한 번 나타나고 모션 감소 설정에서는 즉시 표시된다', async ({
+test('구간 제목과 사진 띠는 스크롤에 연동되고 모션 감소 설정에서는 움직이지 않는다', async ({
   page,
 }) => {
   await page.goto('./')
   await expect(page.locator('#site-loader')).toBeHidden()
-  const heading = page.locator('.program-heading')
-  await page.evaluate(() => {
-    document.addEventListener('animationstart', (event) => {
-      if (event.animationName === 'chapter-in' && event.target.matches('.program-heading')) {
-        event.target.dataset.starts = String(Number(event.target.dataset.starts ?? 0) + 1)
-      }
-    })
-  })
-  await heading.scrollIntoViewIfNeeded()
-  await expect(heading).toHaveAttribute('data-starts', '1')
-  await page.locator('#koreanzombie').scrollIntoViewIfNeeded()
-  await heading.scrollIntoViewIfNeeded()
-  await expect(heading).toHaveAttribute('data-starts', '1')
+  const title = page.locator('#program .section-title')
+  const band = page.locator('#trainer .photo-band')
+  await expect(title).toHaveCSS('animation-timeline', 'view()')
+  await expect(band).toHaveCSS('animation-timeline', 'view()')
+  await band.scrollIntoViewIfNeeded()
+  await expect(band.getByRole('heading', { name: '트레이너' })).toBeInViewport()
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  const archive = page.locator('.archive-heading')
-  await archive.scrollIntoViewIfNeeded()
-  await expect(archive).toHaveCSS('animation-name', 'none')
-  await expect(archive).toHaveCSS('opacity', '1')
+  await expect(title).toHaveCSS('animation-name', 'none')
+  await expect(band).toHaveCSS('animation-name', 'none')
+  await expect(title).toHaveCSS('opacity', '1')
 })
 
 test('공식 경기일이 지나면 예매 링크를 내리고 공식 일정으로 안내한다', async ({ page }) => {
@@ -143,7 +138,12 @@ test('화면 너비와 모션 저감 설정에 따라 탐색과 상담 동작을
   await page.goto('./')
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 })
-    await expect(page.locator('#koreanzombie a[href^="tel:"]')).toBeVisible()
+    await expect(
+      page
+        .locator('#koreanzombie .call-action, .bottom-bar .call-action')
+        .filter({ visible: true })
+        .first(),
+    ).toBeVisible()
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       String(width),

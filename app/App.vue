@@ -12,19 +12,26 @@ import zfnWordmark from './assets/zfn-wordmark.png'
 import { failEntrance, finishEntrance, loadingContent } from './entry-loader'
 import { onContentReady, sectionForRoute, sections } from './router'
 import { prepareFirstView } from './first-view'
-import { assetUrl, phoneLink, setCookie } from './shared'
+import { assetUrl, setCookie } from './shared'
+import { useContactLink } from './contact'
+import type { SiteLocale } from './i18n'
 
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
 const { data, refetch } = useQuery(siteContentQuery)
+const { href: contactHref, label: contactLabel } = useContactLink(
+  computed(() => data.value?.main ?? gymSnapshot),
+)
 
 const menuOpen = ref(false)
 const retryUrl = ref('')
 const drawer = ref<HTMLDialogElement>()
 const mainLinks = ['gym', 'program', 'trainer', 'zfn'] as const
+const languages: SiteLocale[] = ['ko', 'en']
+const currentSection = ref('')
+let sectionObserver: IntersectionObserver | undefined
 const gym = computed(() => data.value?.main ?? gymSnapshot)
-const telephone = computed(() => phoneLink(gym.value.phone.ko))
 const socialLinks = [
   { name: 'youtube', url: 'https://www.youtube.com/channel/UCc7o0OkR2BDFN4TCgPChjEw' },
   { name: 'instagram', url: 'https://www.instagram.com/koreanzombiemma' },
@@ -32,14 +39,27 @@ const socialLinks = [
   { name: 'twitter', url: 'https://twitter.com/KoreanZombieMMA' },
 ]
 
-const changeLanguage = (event: Event) => {
-  const value = (event.target as HTMLSelectElement).value
-  if (value !== 'ko' && value !== 'en') return
+const changeLanguage = (value: SiteLocale) => {
   locale.value = value
   setCookie('kz.lang', value, 365)
   menuOpen.value = false
 }
 
+// 화면 가운데를 지나는 구간을 헤더 메뉴에 표시한다.
+const watchSections = () => {
+  sectionObserver?.disconnect()
+  sectionObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) currentSection.value = entry.target.id
+      }
+    },
+    { rootMargin: '-45% 0px -50% 0px' },
+  )
+  document
+    .querySelectorAll('#koreanzombie, .site-content > section')
+    .forEach((section) => sectionObserver?.observe(section))
+}
 const revealContent = async () => {
   retryUrl.value = ''
   if (document.getElementById('site-loader')) {
@@ -54,6 +74,7 @@ const revealContent = async () => {
   }
   await finishEntrance()
   onContentReady()
+  watchSections()
 }
 
 const removeErrorHandler = router.onError((_error, to) => {
@@ -84,7 +105,10 @@ watchEffect(() => {
 })
 
 onMounted(() => loadingContent(t('contentLoading')))
-onBeforeUnmount(removeErrorHandler)
+onBeforeUnmount(() => {
+  removeErrorHandler()
+  sectionObserver?.disconnect()
+})
 </script>
 
 <template>
@@ -93,15 +117,14 @@ onBeforeUnmount(removeErrorHandler)
     <div class="header-inner">
       <RouterLink :to="{ name: 'main' }" class="site-title" :aria-label="t('brand.title')">
         <img :src="assetUrl('images/main/logosss.png')" alt="" width="50" height="57" />
-        <span lang="en"
-          >{{ t('brand.wordmark') }} <strong>{{ t('brand.lines[2]') }}</strong></span
-        >
+        <span lang="en">{{ t('brand.title') }}</span>
       </RouterLink>
       <nav class="desktop-nav" :aria-label="t('nav.menu')">
         <RouterLink
           v-for="section in mainLinks"
           :key="section"
           :to="{ name: 'section', params: { sec: section } }"
+          :class="{ 'is-current': currentSection === section }"
         >
           <img
             v-if="section === 'zfn'"
@@ -115,11 +138,11 @@ onBeforeUnmount(removeErrorHandler)
         </RouterLink>
       </nav>
       <a
-        class="header-call"
-        :href="telephone"
-        :aria-label="`${t('hero.call')} ${gym.phone[locale === 'ko' ? 'ko' : 'en']}`"
+        class="call-action header-call"
+        :href="contactHref"
+        :aria-label="`${t('hero.call')} ${contactLabel}`"
       >
-        {{ gym.phone[locale === 'ko' ? 'ko' : 'en'] }}
+        {{ t('hero.call') }}
       </a>
       <button
         type="button"
@@ -175,17 +198,30 @@ onBeforeUnmount(removeErrorHandler)
           <template v-else>{{ t(section) }}</template>
         </RouterLink>
       </nav>
-      <label class="language-picker">
-        {{ t('language') }}
-        <select :value="locale" @change="changeLanguage">
-          <option value="ko" lang="ko">{{ t('locales[0].label') }}</option>
-          <option value="en" lang="en">{{ t('locales[1].label') }}</option>
-        </select>
-      </label>
+      <div class="language-picker">
+        <span id="language-label">{{ t('language') }}</span>
+        <div class="segmented" role="group" aria-labelledby="language-label">
+          <button
+            v-for="(language, index) in languages"
+            :key="language"
+            type="button"
+            :lang="language"
+            :aria-pressed="locale === language"
+            @click="changeLanguage(language)"
+          >
+            {{ t(`locales[${index}].label`) }}
+          </button>
+        </div>
+      </div>
     </div>
   </dialog>
   <main id="site-main" tabindex="-1">
-    <BrandHero :title="gym.title" :name="gym.name" :address="gym.address" :telephone="telephone" />
+    <BrandHero
+      :title="gym.title"
+      :name="gym.name"
+      :contact-href="contactHref"
+      :contact-label="contactLabel"
+    />
     <div v-if="retryUrl" role="alert" class="offline-contact">
       <p>{{ t('contentFailed') }}</p>
       <a :href="retryUrl" class="event-action">{{ t('contentRetry') }}</a>
@@ -199,10 +235,16 @@ onBeforeUnmount(removeErrorHandler)
       />
     </RouterView>
   </main>
+  <nav class="bottom-bar" :aria-label="t('bottomBar')">
+    <RouterLink class="ghost-action" :to="{ name: 'section', params: { sec: 'schedule' } }">
+      {{ t('viewSchedule') }}
+    </RouterLink>
+    <a class="call-action" :href="contactHref">{{ t('hero.call') }}</a>
+  </nav>
   <footer class="site-footer">
     <div class="footer-inner">
       <RouterLink class="footer-brand" :to="{ name: 'main' }" lang="en">
-        {{ t('brand.wordmark') }} <i>{{ t('brand.lines[2]') }}</i>
+        {{ t('brand.title') }}
       </RouterLink>
       <div class="social-links">
         <a

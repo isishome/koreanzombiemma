@@ -4,7 +4,7 @@
 
 하나의 Vue 3 정적 웹 앱을 Vite로 빌드한다. 개발 도구는 Node.js 24.22.3, npm 11.19.1을 기준으로 맞춘다. 저장소 루트의 `package.json`과 `package-lock.json`을 함께 관리한다. 구현에 적용할 규칙은 [활성 컨벤션](conventions/README.md)을 따른다.
 
-Vue Router로 섹션을 이동하고 vue-i18n이 한국어와 영어 메시지를 공급한다. 정적 JSON은 내장 fetch로 읽고 TanStack Vue Query로 조회 상태를 관리한다. Vue UI는 Tailwind CSS v4, Reka UI 대화상자와 `@lucide/vue` 아이콘을 사용한다.
+Vue Router로 섹션을 이동하고 vue-i18n이 한국어와 영어 메시지를 공급한다. 정적 JSON은 내장 fetch로 읽고 TanStack Vue Query로 조회 상태를 관리한다. Vue UI는 Tailwind CSS v4, Reka UI 대화상자와 `@lucide/vue` 아이콘을 사용한다. 한글·본문 서체는 Pretendard 가변 서체의 글자 범위별 조각, 영문 로고 서체는 Barlow Condensed를 로컬에서 제공한다. 색과 서체 토큰은 `app/styles.css`의 `@theme`에 있다.
 
 | 경로 | 책임 |
 | --- | --- |
@@ -14,14 +14,13 @@ Vue Router로 섹션을 이동하고 vue-i18n이 한국어와 영어 메시지�
 | `vite.config.js` | 앱 진입점, 정적 파일 경로, 배포 기준 경로, 빌드 출력 |
 | `dist/` | 새 앱의 배포 산출물 |
 | `.storybook/`, `storybook-static/` | Vue 컴포넌트 미리보기 설정과 독립 빌드 산출물 |
-| `src/`, 루트 `index.html`, `koreanzombiemma/` | 이관 과정에서 대조할 이전 소스와 빌드 사본 |
 | `docs/tasks/`, `docs/decisions/` | 검증 결과와 장기 기술 결정 |
 
 브라우저는 가벼운 정적 HTML 진입점에서 Vue 앱을 실행한 뒤 같은 배포 경로의 콘텐츠를 불러온다. 콘텐츠 수정 시 사진 파일 이름과 JSON의 상대 참조를 함께 확인한다. 지도와 소셜 링크의 외부 주소는 기존 콘텐츠에 맞춘다. 별도 애플리케이션 서버, 데이터베이스 또는 개발용 자격 증명은 필요하지 않다.
 
 ## 경로와 환경
 
-개발 서버는 `/`, 배포 빌드는 `/koreanzombiemma/`를 기준으로 한다. HTML, JSON, 번들, 사진, 아이콘과 영상은 이 경로 아래에서 열려야 한다. 빌드는 알려진 섹션별 디렉터리에 앱의 진입 HTML을 복사한다. 정적 서버는 디렉터리 인덱스나 SPA 재작성을 통해 직접 접속을 지원한다. 운영 서버의 재작성 설정은 실제 호스팅 환경에서 확인한다. 소스와 이전 빌드 디렉터리를 새 산출물로 덮어쓰지 않도록 새 빌드의 출력 경로를 분리했다. [기술 결정](decisions/001-vue-migration.md)
+개발 서버는 `/`, 배포 빌드는 `/koreanzombiemma/`를 기준으로 한다. HTML, JSON, 번들, 사진, 아이콘과 영상은 이 경로 아래에서 열려야 한다. 빌드는 알려진 섹션별 디렉터리에 앱의 진입 HTML을 복사한다. 정적 서버는 디렉터리 인덱스나 SPA 재작성을 통해 직접 접속을 지원한다. 운영 서버의 재작성 설정은 실제 호스팅 환경에서 확인한다. 빌드 산출물은 `dist/`에만 쓴다. 이관 전 소스와 빌드 사본은 저장소에서 정리했고 커밋 `d8eae54`에 남아 있다. [기술 결정](decisions/001-vue-migration.md)
 
 ## 실행과 검증 명령
 

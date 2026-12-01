@@ -30,7 +30,6 @@ export function entryAssetPlan(html, ctx, base) {
     modules: [],
     font: null,
     header: publicAsset('images/main/logosss.png'),
-    scenes: publicAsset('images/editorial/training-scenes.jpg'),
     hero: [...hero.values()],
     data: Object.fromEntries(
       siteDataFiles.map((name) => [name, publicAsset(`data/${name}.json`).bytes]),

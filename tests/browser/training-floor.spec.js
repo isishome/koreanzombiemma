@@ -104,7 +104,7 @@ test('일정표는 데스크톱에서 주간 수업을, 모바일에서 선택�
   await page.goto('schedule')
   await expect(page.locator('#site-loader')).toBeHidden()
   const section = page.locator('#schedule')
-  const chooseDay = section.getByRole('combobox', { name: '수업 요일' })
+  const chooseDay = section.getByRole('group', { name: '수업 요일' })
   if (!isMobile) {
     const table = section.getByRole('table', { name: '일정표' })
     await expect(table).toBeVisible()
@@ -115,9 +115,12 @@ test('일정표는 데스크톱에서 주간 수업을, 모바일에서 선택�
   }
 
   await expect(section.getByRole('table')).toBeHidden()
-  const buttons = section.getByRole('button')
+  const dayNames = { mon: '월요일', sat: '토요일' }
+  const buttons = section.locator('.agenda-classes').getByRole('button')
   for (const day of ['mon', 'sat']) {
-    await chooseDay.selectOption(day)
+    const dayButton = chooseDay.getByRole('button', { name: dayNames[day] })
+    await dayButton.click()
+    await expect(dayButton).toHaveAttribute('aria-pressed', 'true')
     const classes = schedule[day]
     await expect(section.getByRole('listitem')).toHaveCount(classes.length)
     await expect(buttons).toHaveCount(classes.length)

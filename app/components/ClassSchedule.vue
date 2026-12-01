@@ -9,7 +9,12 @@ const { t, locale } = useI18n()
 const ContentDialog = defineAsyncComponent(() => import('./ContentDialog.vue'))
 const language = computed(() => (locale.value === 'ko' ? 'ko' : 'en'))
 const days = computed(() => Object.keys(props.schedule.schedule))
-const chosenDay = ref(days.value[0])
+// 시간표는 체육관이 있는 서울의 요일을 기준으로 한다.
+const seoulDay = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Asia/Seoul' })
+  .format(new Date())
+  .toLowerCase()
+const today = days.value.includes(seoulDay) ? seoulDay : undefined
+const chosenDay = ref(today ?? days.value[0])
 const dayClasses = computed(() => {
   const classes = props.schedule.schedule[chosenDay.value] ?? []
   return [...classes].sort((a, b) =>
@@ -44,13 +49,19 @@ const showClass = (item: ScheduleClass, day: string, event: MouseEvent) => {
 <template>
   <div>
     <div class="day-agenda">
-      <label class="day-select">
-        {{ t('chooseDay') }}
-        <select v-model="chosenDay">
-          <option v-for="day in days" :key="day" :value="day">{{ t(`week.${day}`) }}</option>
-        </select>
-      </label>
-      <ol :key="chosenDay" class="agenda-classes" :aria-label="t(`week.${chosenDay}`)">
+      <div class="segmented day-tabs" role="group" :aria-label="t('chooseDay')">
+        <button
+          v-for="day in days"
+          :key="day"
+          type="button"
+          :aria-pressed="chosenDay === day"
+          :aria-label="t(`week.${day}`)"
+          @click="chosenDay = day"
+        >
+          {{ t(`weekShort.${day}`) }}
+        </button>
+      </div>
+      <ol class="agenda-classes" :aria-label="t(`week.${chosenDay}`)">
         <li v-for="item in dayClasses" :key="item.start">
           <button
             type="button"
@@ -78,7 +89,12 @@ const showClass = (item: ScheduleClass, day: string, event: MouseEvent) => {
       <thead>
         <tr>
           <th scope="col">{{ t('timetableTime') }}</th>
-          <th v-for="day in days" :key="day" scope="col">
+          <th
+            v-for="day in days"
+            :key="day"
+            scope="col"
+            :aria-current="day === today ? 'date' : undefined"
+          >
             {{ t(`week.${day}`) }}
           </th>
         </tr>
@@ -120,26 +136,29 @@ const showClass = (item: ScheduleClass, day: string, event: MouseEvent) => {
 }
 .schedule-table th,
 .schedule-table td {
-  border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-bottom: 1px solid var(--color-line);
   text-align: left;
   vertical-align: top;
 }
 .schedule-table thead th {
   padding: 0.85rem 0.5rem;
-  border-bottom-color: currentColor;
-  color: var(--color-ink);
+  border-bottom-color: var(--color-text);
   font-size: clamp(0.95rem, 1.3vw, 1.2rem);
-  font-weight: 600;
+  font-weight: 650;
+}
+.schedule-table thead th[aria-current='date'] {
+  color: var(--color-brand);
+  border-bottom-color: var(--color-brand);
 }
 .schedule-table thead th:first-child {
   width: 12%;
 }
 .schedule-table tbody th {
   padding: 1rem 0.5rem;
-  color: var(--floor-green);
-  font: 600 clamp(0.92rem, 1.2vw, 1.12rem)/1.45 var(--font-sans);
+  color: var(--color-muted);
+  font-weight: 600;
+  line-height: 1.45;
   font-variant-numeric: tabular-nums;
-  white-space: normal;
 }
 .schedule-table td {
   padding: 0.35rem 0.5rem;
@@ -168,7 +187,7 @@ const showClass = (item: ScheduleClass, day: string, event: MouseEvent) => {
 }
 .schedule-table button span {
   margin-top: 0.3rem;
-  color: var(--color-muted-ink);
+  color: var(--color-muted);
   font-size: 0.9em;
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
@@ -183,25 +202,14 @@ const showClass = (item: ScheduleClass, day: string, event: MouseEvent) => {
   .day-agenda {
     display: block;
   }
-  .day-select {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-bottom: 0.4rem;
-    border-bottom: 2px solid var(--color-ink);
-    font-size: 0.95rem;
-    font-weight: 650;
+  .day-tabs {
+    margin-bottom: 1rem;
   }
-  .day-select select {
-    min-height: var(--control-size);
-    color: var(--floor-green);
-    font-size: 1.2rem;
-    font-weight: 700;
-    cursor: pointer;
+  .agenda-classes {
+    border-top: 1px solid var(--color-line);
   }
   .agenda-classes li {
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-line);
   }
   .agenda-classes button {
     display: grid;
@@ -217,25 +225,18 @@ const showClass = (item: ScheduleClass, day: string, event: MouseEvent) => {
   .agenda-hours {
     display: grid;
     gap: 0.17rem;
-    color: var(--floor-green);
-    font-size: clamp(1.55rem, 5.8vw, 2rem);
-    font-weight: 600;
-    line-height: 1.05;
-    letter-spacing: -0.055em;
+    font: 800 clamp(1.7rem, 6.4vw, 2.1rem)/1 var(--font-brand);
     font-variant-numeric: tabular-nums;
   }
   .agenda-end {
-    color: var(--color-muted-ink);
-    font-size: 0.85rem;
-    font-weight: 500;
-    line-height: 1.4;
-    letter-spacing: normal;
+    color: var(--color-muted);
+    font: 500 0.85rem/1.4 var(--font-sans);
   }
   .agenda-end time::before {
     content: '– ';
   }
   .agenda-classes strong {
-    font-size: clamp(1.05rem, 4.1vw, 1.35rem);
+    font-size: clamp(1.05rem, 4.1vw, 1.3rem);
     font-weight: 650;
     line-height: 1.4;
     word-break: keep-all;
@@ -244,17 +245,6 @@ const showClass = (item: ScheduleClass, day: string, event: MouseEvent) => {
   .agenda-classes button:is(:hover, :focus-visible) strong {
     text-decoration: underline;
     text-underline-offset: 0.18em;
-  }
-}
-@media (max-width: 47.99rem) and (prefers-reduced-motion: no-preference) {
-  .agenda-classes {
-    animation: change-day 200ms ease-out;
-  }
-  @keyframes change-day {
-    from {
-      opacity: 0.6;
-      transform: translateY(0.25rem);
-    }
   }
 }
 </style>

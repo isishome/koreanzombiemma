@@ -133,9 +133,9 @@ test('내부 재생 이벤트의 원본 실루엣과 손부터 이마까지의 �
 for (const [asset, pattern] of [
   ['앱 스크립트', '**/assets/index-*.js'],
   ['첫 화면 스타일시트', '**/assets/index-*.css'],
-  ['첫 화면 대표 사진', '**/images/editorial/hero-*.webp'],
+  ['첫 화면 대표 사진', '**/images/main/top_*.webp'],
   ['첫 화면 서체', '**/assets/barlow-condensed-*.woff2'],
-  ['인용문 서체', '**/assets/nanum-myeongjo-titles-*.ttf'],
+  ['본문 서체', '**/assets/PretendardVariable.subset.*.woff2'],
   ['본문 스크립트', '**/assets/SiteContent-*.js'],
   ['본문 스타일시트', '**/assets/SiteContent-*.css'],
   ['직접 진입하는 트레이너 영역의 단체 사진', '**/images/trainer/main_*.jpg'],
@@ -417,7 +417,7 @@ test('실패한 요청만 전면에서 재시도하고 직접 열었던 섹션�
 for (const [name, pattern] of [
   ['진입 스크립트', '**/assets/index-*.js'],
   ['첫 화면 스타일시트', '**/assets/index-*.css'],
-  ['대표 사진', '**/images/editorial/hero-*.webp'],
+  ['대표 사진', '**/images/main/top_*.webp'],
   ['첫 화면 서체', '**/assets/barlow-condensed-*.woff*'],
   ['직접 진입한 영역의 단체 사진', '**/images/trainer/main_*.jpg'],
 ]) {
@@ -443,18 +443,18 @@ for (const [name, pattern] of [
 test.describe('JavaScript가 꺼진 브라우저', () => {
   test.use({ javaScriptEnabled: false })
 
-  test('훈련 사진과 체육관 전화, 공식 일정, 주소를 정적 HTML에서 제공한다', async ({ page }) => {
+  test('대표 사진과 체육관 전화, 시간표, 주소를 정적 HTML에서 제공한다', async ({ page }) => {
     await page.goto('./')
     const hero = page.locator('#koreanzombie')
-    await expect(hero.getByRole('heading', { name: 'Korean Zombie MMA' })).toBeVisible()
-    await expect(hero.getByRole('img', { name: /레프트 훅/ })).toBeVisible()
+    await expect(hero.getByRole('heading', { name: /코리안좀비 MMA/ })).toBeVisible()
+    await expect(hero.getByRole('img', { name: /정찬성/ })).toBeVisible()
     await expect(hero.getByRole('link', { name: '입관 상담' })).toHaveAttribute(
       'href',
       'tel:+8225569924',
     )
-    await expect(hero.getByRole('link', { name: 'ZFN 공식 일정' })).toHaveAttribute(
+    await expect(hero.getByRole('link', { name: '시간표 보기' })).toHaveAttribute(
       'href',
-      'https://zfnofficial.com/upcoming',
+      '/koreanzombiemma/schedule',
     )
     await expect(page.locator('address')).toContainText('역삼로 123')
     await expect(page.locator('#site-loader')).toBeHidden()

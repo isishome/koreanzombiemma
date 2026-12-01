@@ -9,7 +9,7 @@ const [root, carousel] = useEmblaCarousel({
   align: 'center',
   startIndex: props.initialIndex,
   slidesToScroll: 1,
-  containScroll: 'keepSnaps',
+  loop: true,
   duration: 23,
 })
 

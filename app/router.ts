@@ -35,7 +35,7 @@ export const router: Router = createRouter({
     { path: '/', name: 'main', component: loadSiteContent },
     { path: '/:sec', name: 'section', component: loadSiteContent },
   ],
-  scrollBehavior: async (to, _from, savedPosition) => {
+  scrollBehavior: async (to, from, savedPosition) => {
     await firstRender
     if (router.currentRoute.value.fullPath !== to.fullPath) return false
     if (savedPosition) return savedPosition
@@ -45,7 +45,10 @@ export const router: Router = createRouter({
     if (el) {
       const headerHeight =
         document.querySelector('.site-header')?.getBoundingClientRect().height ?? 0
-      return { el, top: headerHeight }
+      // 첫 진입은 바로 이동하고, 페이지 안에서 메뉴로 옮길 때만 부드럽게 스크롤한다.
+      const moving = from.matched.length > 0
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      return { el, top: headerHeight, behavior: moving && !reduced ? 'smooth' : 'auto' }
     }
     return { top: 0 }
   },

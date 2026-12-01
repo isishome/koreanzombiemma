@@ -30,12 +30,12 @@ const restoreFocus = (event: Event) => {
       <DialogOverlay class="fixed inset-0 z-50 bg-black/70" />
       <DialogContent
         :aria-describedby="undefined"
-        class="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[min(92vw,42rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto bg-paper p-5 text-ink sm:p-7"
+        class="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[min(92vw,42rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto border border-line bg-surface p-5 text-text sm:p-7"
         @close-auto-focus="restoreFocus"
       >
-        <div class="mb-4 flex items-center justify-between gap-4 border-b border-ink pb-3">
+        <div class="mb-4 flex items-center justify-between gap-4 border-b border-line pb-3">
           <DialogTitle class="text-xl font-bold">{{ title }}</DialogTitle>
-          <DialogClose class="min-h-11 shrink-0 border px-4 py-1 font-semibold">{{
+          <DialogClose class="min-h-11 shrink-0 border border-line px-4 py-1 font-semibold">{{
             t('contentClose')
           }}</DialogClose>
         </div>

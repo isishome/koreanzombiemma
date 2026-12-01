@@ -22,7 +22,7 @@ const eventDate = computed(() => {
 <template>
   <section id="zfn" class="fight-night" aria-labelledby="event-heading">
     <div class="fight-inner" :class="{ 'has-key-visual': event?.keyVisual }">
-      <header class="fight-mast" data-reveal>
+      <header class="fight-mast">
         <p v-if="event" class="bill-edition" lang="en">{{ event.edition }}</p>
         <h2 id="event-heading" class="section-title">
           {{ event?.title[language] || t('event.title') }}
@@ -105,11 +105,10 @@ const eventDate = computed(() => {
 
 <style scoped>
 .fight-night {
-  --event-paper: #f6e9d7;
-  --event-metal: #ebc596;
-  --event-secondary: #d1c3b7;
-  color: var(--event-paper);
-  background: #191411;
+  --event-metal: var(--color-brand);
+  --event-secondary: var(--color-muted);
+  color: var(--color-text);
+  background: var(--color-surface);
 }
 .fight-inner {
   max-width: var(--site-width);
@@ -246,14 +245,6 @@ const eventDate = computed(() => {
   }
   .bill-print {
     margin-inline: calc(-1 * var(--site-gutter));
-  }
-}
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
-  .lineup-link img {
-    transition: transform 260ms ease-out;
-  }
-  .lineup-link:hover img {
-    transform: rotate(-4deg);
   }
 }
 </style>

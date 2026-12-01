@@ -8,7 +8,7 @@
   const failed = new Set()
   const resourceUrl = (path) => new URL(base + path, location.origin).href
   const weights = new Map(Object.entries(plan.data))
-  const assets = [...plan.modules, plan.header, plan.scenes, plan.font].filter(Boolean)
+  const assets = [...plan.modules, plan.header, plan.font].filter(Boolean)
   const filesByUrl = new Map(assets.map((asset) => [resourceUrl(asset.path), asset.path]))
   for (const asset of assets) weights.set(asset.path, asset.bytes)
   const heroCandidates = new Map(plan.hero.map((asset) => [resourceUrl(asset.path), asset.bytes]))
@@ -124,12 +124,9 @@
     await waitForStyles()
     // Vue와 경로 컴포넌트가 마운트되고 스타일이 적용된 시점이다.
     plan.modules.forEach((file) => mark(file.path))
-    const scenes = new Image()
-    scenes.src = resourceUrl(plan.scenes.path)
     await Promise.all([
-      decode(document.querySelector('.hero-frame img'), 'hero'),
+      decode(document.querySelector('.hero-photo img'), 'hero'),
       decode(document.querySelector('.site-title img'), plan.header.path),
-      decode(scenes, plan.scenes.path),
       document.fonts.load('800 16px "Barlow Condensed"', 'MMA').then((faces) => {
         if (!plan.font) return
         if (!faces.length || faces.some((face) => face.status !== 'loaded')) {

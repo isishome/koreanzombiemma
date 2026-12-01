@@ -5,14 +5,7 @@ import skipFormatting from '@vue/eslint-config-prettier/skip-formatting'
 
 export default defineConfigWithVueTs(
   {
-    ignores: [
-      'node_modules/**',
-      'dist/**',
-      'storybook-static/**',
-      'src/**',
-      'public/**',
-      'koreanzombiemma/**',
-    ],
+    ignores: ['node_modules/**', 'dist/**', 'storybook-static/**', 'public/**'],
   },
   pluginVue.configs['flat/recommended'],
   vueTsConfigs.recommended,

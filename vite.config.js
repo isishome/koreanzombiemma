@@ -9,7 +9,7 @@ const fromRoot = (path) => fileURLToPath(new URL(path, import.meta.url))
 
 const injectEntryPlan = (html, ctx, base) => {
   const plan = entryAssetPlan(html, ctx, base)
-  const assets = [...plan.modules, plan.header, plan.scenes, plan.font].filter(Boolean)
+  const assets = [...plan.modules, plan.header, plan.font].filter(Boolean)
   const total = Object.keys(plan.data).length + new Set(assets.map((asset) => asset.path)).size + 2
   const metadata = JSON.stringify(plan).replaceAll('&', '&amp;').replaceAll("'", '&#39;')
   const script = readFileSync(fromRoot('./app/content-bootstrap.js'), 'utf8')

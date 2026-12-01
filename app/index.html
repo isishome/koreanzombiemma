@@ -45,8 +45,8 @@
       as="image"
       type="image/webp"
       fetchpriority="high"
-      imagesrcset="%BASE_URL%images/editorial/hero-400.webp 400w, %BASE_URL%images/editorial/hero-800.webp 800w, %BASE_URL%images/editorial/hero-1200.webp 1200w, %BASE_URL%images/editorial/hero-1600.webp 1600w"
-      imagesizes="(min-width: 100rem) 92rem, (min-width: 54rem) 92vw, 100vw"
+      imagesrcset="%BASE_URL%images/main/top_400.webp 400w, %BASE_URL%images/main/top_800.webp 800w, %BASE_URL%images/main/top_1200.webp 1200w, %BASE_URL%images/main/top_1600.webp 1600w"
+      imagesizes="(min-width: 64rem) 64vw, 100vw"
     />
     <!-- entrance-style -->
   </head>
@@ -85,70 +85,55 @@
         <div class="header-inner">
           <a class="site-title" href="%BASE_URL%">
             <img src="%BASE_URL%images/main/logosss.png" width="50" height="57" alt="" />
-            <span lang="en">Korean Zombie <strong>MMA</strong></span>
+            <span lang="en">Korean Zombie MMA</span>
           </a>
-          <a class="header-call" href="{{gym.tel}}" aria-label="입관 상담 {{gym.phone}}"
+          <a class="call-action header-call" href="{{gym.tel}}" aria-label="입관 상담 {{gym.phone}}"
             >{{gym.phone}}</a
           >
         </div>
       </header>
       <main id="site-main">
         <section id="koreanzombie" class="brand-hero">
-          <div class="cover-spread">
-            <div class="cover-copy">
-              <h1 class="hero-title" aria-label="Korean Zombie MMA">
-                <span>코리안좀비</span><i lang="en">MMA</i>
-              </h1>
+          <picture class="hero-photo">
+            <source
+              type="image/webp"
+              srcset="
+                %BASE_URL%images/main/top_400.webp   400w,
+                %BASE_URL%images/main/top_800.webp   800w,
+                %BASE_URL%images/main/top_1200.webp 1200w,
+                %BASE_URL%images/main/top_1600.webp 1600w
+              "
+              sizes="(min-width: 64rem) 64vw, 100vw"
+            />
+            <img
+              src="%BASE_URL%images/main/top_800.jpg"
+              srcset="
+                %BASE_URL%images/main/top_400.jpg   400w,
+                %BASE_URL%images/main/top_800.jpg   800w,
+                %BASE_URL%images/main/top_1200.jpg 1200w,
+                %BASE_URL%images/main/top_1600.jpg 1600w
+              "
+              sizes="(min-width: 64rem) 64vw, 100vw"
+              width="1600"
+              height="1123"
+              alt="경기장에서 위를 올려다보는 정찬성"
+              fetchpriority="high"
+            />
+          </picture>
+          <div class="hero-inner">
+            <div class="hero-copy">
+              <h1 class="hero-eyebrow">코리안좀비 MMA · 서울 강남 역삼</h1>
               <figure class="hero-voice">
                 <blockquote>{{gym.title}}</blockquote>
-                <figcaption>{{gym.name}}</figcaption>
+                <figcaption>{{gym.name}} · 관장</figcaption>
               </figure>
-              <div class="cover-contact">
-                <a href="{{gym.tel}}" class="call-action">입관 상담</a>
-                <a
-                  href="https://zfnofficial.com/upcoming"
-                  class="event-action"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >ZFN 공식 일정</a
-                >
-                <p class="cover-address">{{gym.address}}</p>
+              <div class="hero-actions">
+                <a href="{{gym.tel}}" class="call-action">입관 상담 <span>{{gym.phone}}</span></a>
+                <a href="%BASE_URL%schedule" class="ghost-action">시간표 보기</a>
               </div>
             </div>
-            <figure class="hero-figure" data-scene="pads">
-              <div class="scene-selector">
-                <div class="hero-frame">
-                  <picture>
-                    <source
-                      type="image/webp"
-                      srcset="
-                        %BASE_URL%images/editorial/hero-400.webp   400w,
-                        %BASE_URL%images/editorial/hero-800.webp   800w,
-                        %BASE_URL%images/editorial/hero-1200.webp 1200w,
-                        %BASE_URL%images/editorial/hero-1600.webp 1600w
-                      "
-                      sizes="(min-width: 100rem) 92rem, (min-width: 54rem) 92vw, 100vw"
-                    />
-                    <img
-                      src="%BASE_URL%images/master/master_10_800.jpg"
-                      srcset="
-                        %BASE_URL%images/master/master_10_400.jpg   400w,
-                        %BASE_URL%images/master/master_10_800.jpg   800w,
-                        %BASE_URL%images/master/master_10_1200.jpg 1200w,
-                        %BASE_URL%images/master/master_10_1600.jpg 1600w
-                      "
-                      sizes="(min-width: 100rem) 92rem, (min-width: 54rem) 92vw, 100vw"
-                      width="1600"
-                      height="1067"
-                      alt="미트를 향해 레프트 훅을 연습하는 정찬성"
-                      fetchpriority="high"
-                    />
-                  </picture>
-                </div>
-                <div class="scene-choices"><span class="scene-caption">미트 훈련</span></div>
-              </div>
-            </figure>
           </div>
+          <div class="award-strip"></div>
         </section>
         <noscript
           ><address class="offline-contact">

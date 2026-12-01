@@ -33,7 +33,7 @@ const filmWebp = assetSrcset(
           height="533"
         />
       </picture>
-      <div class="channel-caption" data-reveal>
+      <div class="channel-caption">
         <h2 id="media-heading" class="section-title">{{ t('event.mediaTitle') }}</h2>
         <div class="channel-action">
           <span class="play-mark" aria-hidden="true"><Play /></span>
@@ -46,9 +46,8 @@ const filmWebp = assetSrcset(
 
 <style scoped>
 .channel {
-  --channel-ink: #10242b;
-  color: #fff;
-  background: var(--channel-ink);
+  color: var(--color-text);
+  background: var(--color-bg);
 }
 .channel-link {
   display: grid;
@@ -68,7 +67,7 @@ const filmWebp = assetSrcset(
   z-index: -1;
   inset: 0;
   overflow: hidden;
-  background: var(--channel-ink);
+  background: var(--color-bg);
 }
 .channel-link img {
   display: block;
@@ -109,9 +108,9 @@ const filmWebp = assetSrcset(
   stroke-width: 1.2;
 }
 .channel-link:is(:hover, :focus-visible) .play-mark {
-  color: var(--channel-ink);
-  background: var(--color-paper);
-  border-color: var(--color-paper);
+  color: var(--color-on-brand);
+  background: var(--color-brand);
+  border-color: var(--color-brand);
 }
 @media (prefers-reduced-motion: no-preference) {
   .play-mark {
@@ -121,15 +120,21 @@ const filmWebp = assetSrcset(
       border-color 180ms;
   }
 }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .channel-link img {
-    transition:
-      opacity 400ms ease,
-      transform 750ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-  .channel-link:hover img {
-    opacity: 0.58;
-    transform: scale(1.025);
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .channel-link img {
+      animation: channel-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+    @keyframes channel-drift {
+      from {
+        transform: translateY(-8%) scale(1.18);
+      }
+      to {
+        transform: translateY(8%) scale(1.06);
+      }
+    }
   }
 }
 @media (max-width: 46rem) {

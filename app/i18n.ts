@@ -15,8 +15,6 @@ const initialLocale = (): SiteLocale => {
 
 const brand = {
   title: 'Korean Zombie MMA',
-  wordmark: 'Korean Zombie',
-  lines: ['Korean', 'Zombie', 'MMA'],
   credit: 'SERASOME',
 }
 
@@ -32,13 +30,11 @@ export const i18n = createI18n({
       ...eventMessages.ko,
       hero: {
         call: '입관 상담',
-        events: 'ZFN 공식 일정',
-        gym: '코리안좀비',
-        select: '훈련 장면 선택',
-        pads: { label: '미트 훈련', alt: '미트를 향해 레프트 훅을 연습하는 정찬성' },
-        wraps: { label: '손 감기', alt: '훈련을 앞두고 손에 붕대를 감는 정찬성' },
-        rest: { label: '라운드 사이', alt: '케이지 안에 앉아 휴식을 취하는 정찬성' },
+        heading: '코리안좀비 MMA · 서울 강남 역삼',
+        speaker: '{name} · 관장',
+        photo: '경기장에서 위를 올려다보는 정찬성',
       },
+      bottomBar: '빠른 연락',
       nav: { menu: '메뉴', close: '닫기', home: '홈', skip: '본문으로 이동' },
     },
     en: {
@@ -48,13 +44,11 @@ export const i18n = createI18n({
       ...eventMessages.en,
       hero: {
         call: 'Call the gym',
-        events: 'ZFN official calendar',
-        gym: 'Korean Zombie',
-        select: 'Choose a training scene',
-        pads: { label: 'Pad work', alt: 'Chan Sung Jung practicing a left hook on the pads' },
-        wraps: { label: 'Hand wraps', alt: 'Chan Sung Jung wrapping his hands before training' },
-        rest: { label: 'Between rounds', alt: 'Chan Sung Jung taking a break inside the cage' },
+        heading: 'Korean Zombie MMA · Yeoksam, Seoul',
+        speaker: '{name} · Head coach',
+        photo: 'Chan Sung Jung looking up in the arena',
       },
+      bottomBar: 'Quick contact',
       nav: { menu: 'Menu', close: 'Close', home: 'Home', skip: 'Skip to content' },
     },
   },

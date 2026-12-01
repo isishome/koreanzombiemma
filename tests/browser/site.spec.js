@@ -25,7 +25,7 @@ test('섹션 직접 접속과 새로고침, 메뉴 이동, 뒤로 가기, 언어
   await page.goBack()
   await expect(page.locator('#schedule h2')).toBeInViewport()
   await page.getByRole('button', { name: '메뉴', exact: true }).click()
-  await page.getByRole('dialog').getByRole('combobox').selectOption('en')
+  await page.getByRole('dialog').getByRole('button', { name: 'English' }).click()
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(
@@ -47,8 +47,8 @@ test('갤러리 확대, 트레이너 프로필, 시간표 상세', async ({ page
   await expect(page.getByRole('dialog').getByText('관장', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: '닫기' }).click()
   const schedule = page.locator('#schedule')
-  const day = schedule.getByRole('combobox', { name: '수업 요일' })
-  if (await day.isVisible()) await day.selectOption('sat')
+  const days = schedule.getByRole('group', { name: '수업 요일' })
+  if (await days.isVisible()) await days.getByRole('button', { name: '토요일' }).click()
   const saturdayClass = schedule.getByRole('button', { name: /자유 수련.*13:00/ })
   await saturdayClass.click()
   const detail = page.getByRole('dialog')
@@ -60,7 +60,7 @@ test('갤러리 확대, 트레이너 프로필, 시간표 상세', async ({ page
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
-test('첫 방문 연혁과 7일 공지 숨기기', async ({ page, context }) => {
+test('7일 공지 숨기기와 늘 보이는 수상 이력', async ({ page, context }) => {
   await page.route('**/data/notice.json', (route) =>
     route.fulfill({
       json: {
@@ -79,17 +79,14 @@ test('첫 방문 연혁과 7일 공지 숨기기', async ({ page, context }) => 
   await page.goto('./')
   await expect(page.getByRole('dialog', { name: '테스트 공지' })).toBeVisible()
   await page.getByRole('button', { name: '닫기' }).click()
-  await expect(page.locator('#career-list')).toBeVisible()
+  await expect(page.locator('#legacy .award-list')).toContainText('UFC')
   await page.reload()
   await page.getByRole('button', { name: '7일간 표시하지 않음' }).click()
   const saved = (await context.cookies()).find((cookie) => cookie.name === 'kz.n.fixture')
   expect(saved?.path).toBe('/koreanzombiemma/')
   expect(saved.expires - Date.now() / 1000).toBeGreaterThan(6.9 * 86400)
   await page.reload()
-  await expect(page.getByRole('button', { name: '주요 경력' })).toBeVisible()
-  await expect(page.locator('#career-list')).toBeHidden()
-  await page.getByRole('button', { name: '주요 경력' }).click()
-  await expect(page.locator('#career-list')).toContainText('UFC')
+  await expect(page.locator('#legacy .award-list')).toContainText('UFC')
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 

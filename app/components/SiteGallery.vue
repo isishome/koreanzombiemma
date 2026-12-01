@@ -105,9 +105,14 @@ const goTo = (index: number, immediate = false) => {
   })
 }
 const slide = (direction: number) => {
+  // 끌기 모드에서는 끝과 처음이 이어져 있어 다음 칸으로만 움직인다.
+  if (carousel.value) {
+    if (direction > 0) carousel.value.scrollNext()
+    else carousel.value.scrollPrev()
+    return
+  }
   const count = props.images.length
-  const next = (activeIndex.value + direction + count) % count
-  goTo(next, Math.abs(next - activeIndex.value) > 1)
+  goTo((activeIndex.value + direction + count) % count)
 }
 const showPhoto = (index: number, event: MouseEvent) => {
   goTo(index, true)
@@ -326,30 +331,26 @@ onBeforeUnmount(() => {
 .gallery-count b {
   font-size: 1.15rem;
 }
+.gallery-count span {
+  color: var(--color-muted);
+}
 .gallery-count span::before {
-  content: '';
-  display: inline-block;
-  height: 0.75rem;
-  width: 1px;
-  margin-inline-end: 0.4rem;
-  background: currentColor;
-  transform: skewX(-16deg);
+  content: '/ ';
 }
 .gallery-controls button {
   display: grid;
   place-content: center;
   width: var(--control-size);
   height: var(--control-size);
-  border: 1px solid color-mix(in srgb, currentColor 46%, transparent);
-  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 10%, transparent);
   cursor: pointer;
 }
 .gallery-controls button + button {
   margin-inline-start: 0.35rem;
 }
 .gallery-controls button:hover {
-  color: var(--color-paper);
-  background: var(--color-ink);
+  color: var(--color-bg);
+  background: var(--color-text);
 }
 .gallery-controls svg {
   width: 1.1rem;
@@ -410,10 +411,7 @@ onBeforeUnmount(() => {
 }
 .gallery[data-portraits='true'] .gallery-photo {
   aspect-ratio: 4 / 5;
-  background: var(--color-border);
-}
-.gallery[data-portraits='true'] .gallery-photo img {
-  object-position: 50% 22%;
+  background: var(--color-surface);
 }
 .gallery-caption {
   display: block;
@@ -424,6 +422,9 @@ onBeforeUnmount(() => {
 }
 .gallery-caption strong {
   font-weight: 700;
+}
+.gallery[data-portraits='true'] .gallery-photo img {
+  object-position: 50% 22%;
 }
 .gallery[data-portraits='true'] .gallery-caption strong {
   font-size: clamp(1.45rem, 2.25vw, 2.25rem);
@@ -442,8 +443,8 @@ onBeforeUnmount(() => {
   border-inline-start: 1px solid currentColor;
   padding-inline-start: 0.75rem;
 }
-.gallery-item:not([aria-current]) .gallery-photo {
-  transform: scale(0.94);
+.gallery-item:not([aria-current]) .gallery-photo img {
+  filter: brightness(0.45) saturate(0.7);
 }
 .gallery-item:is(:hover, :focus-visible) .gallery-caption strong {
   text-decoration: underline;
@@ -457,7 +458,7 @@ onBeforeUnmount(() => {
 }
 .profile-details dt,
 .profile-details dd {
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-line);
   padding-block: 0.5rem;
 }
 .profile-details dt {
@@ -480,8 +481,8 @@ onBeforeUnmount(() => {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .gallery-photo {
-    transition: transform 240ms ease-out;
+  .gallery-photo img {
+    transition: filter 320ms ease-out;
   }
 }
 </style>

@@ -28,7 +28,8 @@ test('체육관 사진은 갤러리가 가까워지고 가로 화면에 들어�
         .evaluate((image) => image.currentSrc),
     )
     .toMatch(/\.webp$/)
-  await expect(photos.last().locator('img')).toHaveCount(0)
+  // 끝과 처음이 이어져 마지막 사진은 첫 사진 왼쪽에 보이므로, 가운데 사진으로 지연 로딩을 확인한다.
+  await expect(photos.nth(6).locator('img')).toHaveCount(0)
   const gallery = page.locator('#gym').getByRole('region', { name: '체육관' })
   await expect(gallery).toHaveAttribute('data-draggable', 'true')
   expect(interaction).toHaveLength(1)

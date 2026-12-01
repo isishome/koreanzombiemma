@@ -71,6 +71,7 @@ const maps = {
   margin-block: 0.65rem 1.5rem;
   text-decoration: underline;
   text-underline-offset: 0.3em;
+  color: var(--color-brand);
   font-weight: 650;
 }
 .visit-contact {
@@ -85,8 +86,8 @@ const maps = {
   height: 2.6rem;
   padding: 0.65rem;
   border-radius: 50%;
-  background: var(--floor-green);
-  color: var(--color-paper);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
   flex: none;
 }
 .visit-contact span {

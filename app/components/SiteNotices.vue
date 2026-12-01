@@ -76,7 +76,7 @@ onBeforeUnmount(() => document.removeEventListener('prepare-entry-notice', prepa
         class="inline-flex min-h-11 items-center underline"
         >{{ t('go') }}</a
       >
-      <button type="button" class="min-h-11 border px-3 py-1" @click="dismiss(true)">
+      <button type="button" class="min-h-11 border border-line px-3 py-1" @click="dismiss(true)">
         {{ t('doNotShow') }}
       </button>
     </div>
