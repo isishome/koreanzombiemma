@@ -22,6 +22,7 @@ const language = computed(() => (locale.value === 'ko' ? 'ko' : 'en'))
 const awards = computed(() => data.value?.awards ?? [])
 // WCAG 2.2.2: 자동으로 계속 움직이는 띠는 누구나 멈출 수 있어야 한다.
 const flowPaused = ref(false)
+const statKeys = ['record', 'knockout', 'rank'] as const
 
 const photoSrcset = (format: 'webp' | 'jpg') =>
   widths.map((width) => `${assetUrl(`images/main/top_${width}.${format}`)} ${width}w`).join(', ')
@@ -60,6 +61,12 @@ const photoSrcset = (format: 'webp' | 'jpg') =>
             {{ t('viewSchedule') }}
           </RouterLink>
         </div>
+        <dl class="hero-stats">
+          <div v-for="key in statKeys" :key="key">
+            <dt>{{ t(`hero.stats.${key}Label`) }}</dt>
+            <dd>{{ t(`hero.stats.${key}`) }}</dd>
+          </div>
+        </dl>
       </div>
     </div>
     <div class="award-strip" :data-paused="flowPaused">

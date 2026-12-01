@@ -22,6 +22,10 @@ test('첫 화면은 정찬성 사진과 인사말, 수상 이력 띠, 상담과 
 
   await expect(hero.getByRole('heading', { level: 1 })).toBeInViewport()
   await expect(hero.getByRole('blockquote')).toBeInViewport()
+  // 수상 이력 데이터에 있는 핵심 기록 세 가지를 인사말 아래에 보여 준다.
+  const stats = hero.locator('.hero-stats')
+  await expect(stats.getByRole('definition')).toHaveText(['17-7-0', '7초', '3위'])
+  await expect(stats).toBeInViewport()
   // 흐르는 경력 띠는 화면 폭 안에 있어야 한다(한 줄 목록 길이만큼 넓어지면 문구가 화면 밖으로 밀린다).
   const stripBox = await hero.locator('.award-strip').boundingBox()
   expect(stripBox.width).toBeLessThanOrEqual(page.viewportSize().width)

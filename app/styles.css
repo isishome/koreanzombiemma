@@ -13,7 +13,7 @@
   --color-on-brand: #07090c;
   --color-overlay: rgb(0 0 0 / 72%);
   --font-sans: 'Pretendard Variable', system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  --font-brand: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  --font-brand: 'Barlow Condensed', 'Pretendard Variable', 'Arial Narrow', Impact, sans-serif;
 }
 
 :root {
@@ -244,7 +244,7 @@ body {
   display: grid;
   justify-items: start;
   gap: 1.25rem;
-  max-width: 42rem;
+  max-width: 46rem;
 }
 .hero-eyebrow {
   color: var(--color-muted);
@@ -256,7 +256,7 @@ body {
   gap: 0.9rem;
 }
 .hero-voice blockquote {
-  font: 850 clamp(2.4rem, 5.2vw, 4.75rem)/1.14 var(--font-sans);
+  font: 850 clamp(2.6rem, 5.6vw, 5.25rem)/1.12 var(--font-sans);
   letter-spacing: -0.045em;
   word-break: keep-all;
   text-wrap: balance;
@@ -276,6 +276,30 @@ body {
 }
 .hero-actions .call-action span {
   font-variant-numeric: tabular-nums;
+}
+/* 인사말 아래 핵심 기록: 왼쪽 문구 묶음에 무게를 실어 사진과 균형을 맞춘다 */
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 11.5rem));
+  gap: 1rem clamp(1rem, 2.5vw, 2.5rem);
+  padding-top: clamp(0.75rem, 2vw, 1.75rem);
+}
+.hero-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+.hero-stats dd {
+  font: 800 clamp(2.1rem, 3.6vw, 3.25rem)/1 var(--font-brand);
+  font-variant-numeric: tabular-nums;
+}
+.hero-stats dt {
+  max-width: 11em;
+  color: var(--color-muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
+  word-break: keep-all;
 }
 .award-strip {
   display: flex;
@@ -405,6 +429,13 @@ body {
   }
   .hero-voice blockquote {
     font-size: clamp(2rem, 9.4vw, 2.8rem);
+  }
+  .hero-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .hero-stats dt {
+    font-size: 0.78rem;
   }
   .hero-voice blockquote:lang(en) {
     font-size: clamp(1.7rem, 7.6vw, 2.3rem);
