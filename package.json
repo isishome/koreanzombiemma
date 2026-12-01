@@ -49,5 +49,10 @@
     "typescript": "~5.9.3",
     "vite": "^8.0.0",
     "vue-tsc": "^3.0.0"
+  },
+  "overrides": {
+    "@intlify/eslint-plugin-vue-i18n": {
+      "glob": "14.0.6"
+    }
   }
 }

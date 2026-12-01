@@ -20,6 +20,19 @@ test('첫 화면은 정찬성 사진과 인사말, 수상 이력 띠, 상담과 
     '힘든 걸 즐길 수 있는 체육관을 만들겠습니다',
   )
 
+  await expect(hero.getByRole('heading', { level: 1 })).toBeInViewport()
+  await expect(hero.getByRole('blockquote')).toBeInViewport()
+  // 흐르는 경력 띠는 화면 폭 안에 있어야 한다(한 줄 목록 길이만큼 넓어지면 문구가 화면 밖으로 밀린다).
+  const stripBox = await hero.locator('.award-strip').boundingBox()
+  expect(stripBox.width).toBeLessThanOrEqual(page.viewportSize().width)
+  // 띠는 본문 문구와 같은 왼쪽 여백에서 시작하고, 오른쪽도 같은 여백을 남긴다.
+  const copyBox = await hero.locator('.hero-copy').boundingBox()
+  const flowBox = await hero.locator('.award-strip > :first-child').boundingBox()
+  const viewportBox = await hero.locator('.award-viewport').boundingBox()
+  expect(Math.abs(flowBox.x - copyBox.x)).toBeLessThanOrEqual(1)
+  expect(
+    Math.abs(page.viewportSize().width - (viewportBox.x + viewportBox.width) - copyBox.x),
+  ).toBeLessThanOrEqual(1)
   const strip = hero.getByRole('list', { name: '주요 경력' })
   await expect(strip.getByRole('listitem')).toHaveCount(awards.length)
   await expect(strip.getByRole('listitem').first()).toHaveText(awards[0].desc.ko)
@@ -66,4 +79,38 @@ test('영문으로 바꾸면 첫 화면 문구와 수상 이력이 영문으로 
   await expect(hero.getByRole('list', { name: 'Career highlights' })).toContainText(
     awards[1].desc.en,
   )
+})
+
+test('경력 띠는 정지 버튼으로 멈췄다가 이어서 흐르고, 모션 감소에서는 버튼 없이 모두 보인다', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('./')
+  await expect(page.locator('#site-loader')).toBeHidden()
+  const hero = page.locator('#koreanzombie')
+  const track = hero.locator('.award-track').first()
+  await expect(track).toHaveCSS('animation-play-state', 'running')
+
+  // 데스크톱은 키보드로, 모바일은 터치로 누른다.
+  const press = async (name) => {
+    const button = hero.getByRole('button', { name })
+    if (isMobile) await button.tap()
+    else {
+      await button.focus()
+      await page.keyboard.press('Enter')
+    }
+  }
+  await press('경력 띠 멈추기')
+  await expect(track).toHaveCSS('animation-play-state', 'paused')
+  await expect(hero.getByRole('button', { name: '경력 띠 다시 흐르게' })).toBeVisible()
+  await press('경력 띠 다시 흐르게')
+  await expect(track).toHaveCSS('animation-play-state', 'running')
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(hero.getByRole('button', { name: /경력 띠/ })).toBeHidden()
+  await expect(track).toHaveCSS('animation-name', 'none')
+  await expect(hero.locator('.award-track').nth(1)).toBeHidden()
+  const lastAward = track.getByRole('listitem').last()
+  await lastAward.scrollIntoViewIfNeeded()
+  await expect(lastAward).toBeInViewport()
 })
