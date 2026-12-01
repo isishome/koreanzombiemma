@@ -1,5 +1,15 @@
 export const contentMessages = {
   ko: {
+    tour: {
+      overview: '체육관 전경',
+      back: '전경으로',
+      choose: '사진 속 훈련 공간 둘러보기',
+      mats: '지브라 매트',
+      bag: '샌드백',
+      bells: '케틀벨',
+      zoomIn: '사진 확대',
+      zoomOut: '사진 축소',
+    },
     viewSchedule: '시간표 보기',
     askClasses: '수업 문의',
     chooseDay: '수업 요일',
@@ -29,6 +39,16 @@ export const contentMessages = {
     },
   },
   en: {
+    tour: {
+      overview: 'Gym floor',
+      back: 'Floor view',
+      choose: 'Explore the training floor',
+      mats: 'Zebra mats',
+      bag: 'Heavy bag',
+      bells: 'Kettlebells',
+      zoomIn: 'Zoom photo in',
+      zoomOut: 'Zoom photo out',
+    },
     viewSchedule: 'View timetable',
     askClasses: 'Ask about classes',
     chooseDay: 'Class day',

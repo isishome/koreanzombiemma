@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ArrowUpRight, Mail, Phone } from '@lucide/vue'
+import { Mail, Phone } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { phoneLink } from '../shared'
 import type { MainContent } from '../content'
@@ -25,9 +25,9 @@ const maps = {
   <div class="visit-grid">
     <address>
       <p class="visit-address">{{ main.address[language] }}</p>
-      <a class="map-link" :href="directionsUrl" target="_blank" rel="noopener noreferrer"
-        >{{ t('directions') }}<ArrowUpRight aria-hidden="true"
-      /></a>
+      <a class="map-link" :href="directionsUrl" target="_blank" rel="noopener noreferrer">
+        {{ t('directions') }}
+      </a>
       <a class="visit-contact" :href="phoneLink(main.phone.ko)"
         ><Phone aria-hidden="true" /><span
           >{{ t('phoneInquiry') }}<strong>{{ main.phone[language] }}</strong></span
@@ -58,24 +58,20 @@ const maps = {
   font-style: normal;
 }
 .visit-address {
-  max-width: 18em;
-  font-size: clamp(1.3rem, 2.4vw, 2.2rem);
-  line-height: 1.45;
+  max-width: 14em;
+  font: 600 clamp(1.55rem, 2.7vw, 2.8rem)/1.4 var(--font-sans);
   letter-spacing: -0.035em;
-  font-weight: 700;
   word-break: keep-all;
+  text-wrap: balance;
 }
 .map-link {
   display: inline-flex;
-  gap: 0.5rem;
   align-items: center;
   min-height: var(--control-size);
-  margin-block: 0.55rem 1.5rem;
-  border-bottom: 1px solid currentColor;
+  margin-block: 0.65rem 1.5rem;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
   font-weight: 650;
-}
-.map-link svg {
-  width: 1rem;
 }
 .visit-contact {
   display: flex;
@@ -83,25 +79,33 @@ const maps = {
   gap: 1rem;
   min-height: var(--control-size);
   padding-block: 0.85rem;
-  border-top: 1px solid var(--color-border);
 }
 .visit-contact svg {
-  width: 1.15rem;
-  height: 1.15rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0.65rem;
+  border-radius: 50%;
+  background: var(--floor-green);
+  color: var(--color-paper);
+  flex: none;
 }
 .visit-contact span {
   font-size: 0.9rem;
 }
 .visit-contact strong {
   display: block;
-  font-size: 1.12rem;
+  margin-top: 0.12rem;
+  font-size: clamp(1.1rem, 1.75vw, 1.5rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 .visit-grid iframe {
   display: block;
   width: 100%;
   aspect-ratio: 1.55;
   min-height: 16rem;
-  border: 1px solid var(--color-border);
+  border: 0;
 }
 @media (min-width: 48rem) {
   .visit-grid {

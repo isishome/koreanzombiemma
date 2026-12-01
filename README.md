@@ -26,7 +26,7 @@ npm run preview
 
 ## 프로젝트 문서
 
-디자인 지시의 위치는 `prompts/DESIGN.md`입니다. [개편 기록](docs/reviews/site-renewal.md)에서 화면 구성과 공식 정보 출처를, [성능 및 화면 비교](docs/reviews/renewal/measurement.md)에서 개편 전후 결과를 확인합니다.
+디자인 지시의 위치는 `prompts/DESIGN.md`입니다. [개편 기록](docs/reviews/site-renewal.md)에서 화면 구성과 공식 정보 출처를, [성능 및 화면 비교](docs/reviews/renewal/measurement.md)에서 1차 개편 전후 결과를, [진입 화면과 인터랙션 검증](docs/reviews/interaction/verification.md)에서 최신 화면과 측정 결과를 확인합니다.
 
 | 문서 | 내용 |
 | --- | --- |

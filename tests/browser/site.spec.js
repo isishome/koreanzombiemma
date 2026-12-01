@@ -11,6 +11,9 @@ test('섹션 직접 접속과 새로고침, 메뉴 이동, 뒤로 가기, 언어
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('schedule')
   await expect(page.locator('#schedule h2')).toHaveText('일정표')
+  await expect(
+    page.locator('.site-footer').getByText('Copyright © 2026', { exact: true }),
+  ).toBeVisible()
   await expect(page).toHaveTitle(/일정표/)
   await expect(page.locator('#schedule h2')).toBeInViewport()
   await page.reload()
@@ -25,6 +28,9 @@ test('섹션 직접 접속과 새로고침, 메뉴 이동, 뒤로 가기, 언어
   await page.getByRole('dialog').getByRole('combobox').selectOption('en')
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(
+    page.locator('.site-footer').getByText('Copyright © 2026', { exact: true }),
+  ).toBeVisible()
   await expect(page.locator('#schedule h2')).toBeInViewport()
   await expect(page.locator('#contact iframe')).toHaveAttribute('src', /!1sen/)
   expect(errors).toEqual([])

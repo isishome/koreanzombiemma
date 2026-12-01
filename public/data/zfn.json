@@ -9,6 +9,25 @@
   "verifiedAt": "2026-12-01",
   "officialUrl": "https://zfnofficial.com/upcoming",
   "sourceUrl": "https://zfnofficial.com/84",
+  "keyVisual": {
+    "landscape": "images/zfn/zfn-05-tal-landscape-960.webp",
+    "landscapeSrcset": "images/zfn/zfn-05-tal-landscape-960.webp 960w, images/zfn/zfn-05-tal-landscape-1440.webp 1440w",
+    "portrait": "images/zfn/zfn-05-tal-portrait-720.webp"
+  },
+  "artwork": {
+    "thumbnail": "images/zfn/zfn-05-lineup-144.webp",
+    "src": "images/zfn/zfn-05-lineup-640.jpg",
+    "srcset": "images/zfn/zfn-05-lineup-480.webp 480w, images/zfn/zfn-05-lineup-960.webp 960w",
+    "alt": {
+      "ko": "메인카드와 치지직 카드에 출전하는 선수들을 담은 ZFN 05 공식 대진표",
+      "en": "Official ZFN 05 fight card with Hwang Insu and Michel Pereira at the top"
+    },
+    "source": "https://cdn.imweb.me/upload/S20240223d741f5a26b540/5c0b6a1c24f61.jpg"
+  },
+  "mainBout": {
+    "division": { "ko": "미들급 메인 경기", "en": "Middleweight main event" },
+    "fighters": ["Hwang Insu", "Michel Pereira"]
+  },
   "ticketLinks": [
     { "name": { "ko": "티켓링크", "en": "Ticketlink" }, "url": "https://www.ticketlink.co.kr/product/66997" },
     { "name": { "ko": "NOL 티켓", "en": "NOL Ticket" }, "url": "https://nol.yanolja.com/ticket/products/26016582" }

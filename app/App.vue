@@ -2,20 +2,22 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ArrowUpRight, Menu, X } from '@lucide/vue'
+import { Menu, X } from '@lucide/vue'
 import { useQuery } from '@tanstack/vue-query'
 import BrandHero from './BrandHero.vue'
 import { siteContentQuery } from './content'
 import gymSnapshot from '../public/data/main.json'
 import creditLogo from './assets/seras.svg'
-import { dismissLoader, loadingContent } from './entry-loader'
-import { onContentReady, sections } from './router'
+import zfnWordmark from './assets/zfn-wordmark.png'
+import { failEntrance, finishEntrance, loadingContent } from './entry-loader'
+import { onContentReady, sectionForRoute, sections } from './router'
+import { prepareFirstView } from './first-view'
 import { assetUrl, phoneLink, setCookie } from './shared'
 
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
-const { data } = useQuery(siteContentQuery)
+const { data, refetch } = useQuery(siteContentQuery)
 
 const menuOpen = ref(false)
 const retryUrl = ref('')
@@ -38,16 +40,31 @@ const changeLanguage = (event: Event) => {
   menuOpen.value = false
 }
 
-const revealContent = () => {
+const revealContent = async () => {
   retryUrl.value = ''
-  dismissLoader()
+  if (document.getElementById('site-loader')) {
+    try {
+      await window.kzSiteData.prepareShell()
+      await prepareFirstView(sectionForRoute(route))
+      window.kzSiteData.finishView()
+    } catch {
+      failEntrance(() => window.location.reload())
+      return
+    }
+  }
+  await finishEntrance()
   onContentReady()
 }
 
 const removeErrorHandler = router.onError((_error, to) => {
-  dismissLoader()
   retryUrl.value = router.resolve(to).href
+  failEntrance(() => window.location.reload())
 })
+const retryContent = () => {
+  window.kzSiteData.retryFailed()
+  void refetch()
+}
+const showLoadError = () => failEntrance(retryContent)
 
 watch(menuOpen, (open) => {
   if (open) drawer.value?.showModal()
@@ -85,12 +102,25 @@ onBeforeUnmount(removeErrorHandler)
           v-for="section in mainLinks"
           :key="section"
           :to="{ name: 'section', params: { sec: section } }"
-          >{{ t(section) }}</RouterLink
         >
+          <img
+            v-if="section === 'zfn'"
+            class="zfn-wordmark"
+            :src="zfnWordmark"
+            :alt="t('event.navigation')"
+            width="183"
+            height="72"
+          />
+          <template v-else>{{ t(section) }}</template>
+        </RouterLink>
       </nav>
-      <a class="header-call" :href="telephone"
-        >{{ t('hero.call') }}<ArrowUpRight aria-hidden="true"
-      /></a>
+      <a
+        class="header-call"
+        :href="telephone"
+        :aria-label="`${t('hero.call')} ${gym.phone[locale === 'ko' ? 'ko' : 'en']}`"
+      >
+        {{ gym.phone[locale === 'ko' ? 'ko' : 'en'] }}
+      </a>
       <button
         type="button"
         class="menu-button"
@@ -127,13 +157,6 @@ onBeforeUnmount(removeErrorHandler)
       <RouterLink :to="{ name: 'main' }" :aria-label="t('nav.home')" @click="menuOpen = false">
         <img :src="assetUrl('images/main/logosss.png')" alt="" class="menu-logo" />
       </RouterLink>
-      <label class="language-picker">
-        {{ t('language') }}
-        <select :value="locale" @change="changeLanguage">
-          <option value="ko" lang="ko">{{ t('locales[0].label') }}</option>
-          <option value="en" lang="en">{{ t('locales[1].label') }}</option>
-        </select>
-      </label>
       <nav :aria-label="t('nav.menu')">
         <RouterLink
           v-for="section in sections"
@@ -141,24 +164,46 @@ onBeforeUnmount(removeErrorHandler)
           :to="{ name: 'section', params: { sec: section } }"
           @click="menuOpen = false"
         >
-          {{ t(section) }}
+          <img
+            v-if="section === 'zfn'"
+            class="zfn-wordmark"
+            :src="zfnWordmark"
+            :alt="t('event.navigation')"
+            width="183"
+            height="72"
+          />
+          <template v-else>{{ t(section) }}</template>
         </RouterLink>
       </nav>
+      <label class="language-picker">
+        {{ t('language') }}
+        <select :value="locale" @change="changeLanguage">
+          <option value="ko" lang="ko">{{ t('locales[0].label') }}</option>
+          <option value="en" lang="en">{{ t('locales[1].label') }}</option>
+        </select>
+      </label>
     </div>
   </dialog>
   <main id="site-main" tabindex="-1">
-    <BrandHero :title="gym.title" :name="gym.name" :telephone="telephone" />
+    <BrandHero :title="gym.title" :name="gym.name" :address="gym.address" :telephone="telephone" />
     <div v-if="retryUrl" role="alert" class="offline-contact">
       <p>{{ t('contentFailed') }}</p>
       <a :href="retryUrl" class="event-action">{{ t('contentRetry') }}</a>
     </div>
     <RouterView v-slot="{ Component }">
-      <component :is="Component" @ready="revealContent" @load-error="dismissLoader" />
+      <component
+        :is="Component"
+        @ready="revealContent"
+        @load-error="showLoadError"
+        @retry="retryContent"
+      />
     </RouterView>
   </main>
   <footer class="site-footer">
     <div class="footer-inner">
-      <RouterLink class="footer-brand" :to="{ name: 'main' }">{{ t('brand.title') }}</RouterLink>
+      <RouterLink class="footer-brand" :to="{ name: 'main' }" lang="en">
+        {{ t('brand.wordmark') }} <i>{{ t('brand.lines[2]') }}</i>
+      </RouterLink>
       <div class="social-links">
         <a
           v-for="social in socialLinks"
@@ -168,13 +213,19 @@ onBeforeUnmount(removeErrorHandler)
           target="_blank"
           rel="noopener noreferrer"
         >
-          <img :src="assetUrl(`images/${social.name}-brands.svg`)" alt="" width="26" height="26" />
+          <img
+            :src="assetUrl(`images/${social.name}-brands.svg`)"
+            loading="lazy"
+            alt=""
+            width="26"
+            height="26"
+          />
         </a>
       </div>
       <div class="site-credit">
         <span>{{ t('bottom1') }}</span>
         <a href="https://serasome.com" target="_blank" rel="noopener noreferrer">
-          <img :src="creditLogo" alt="" width="18" height="12" />
+          <img :src="creditLogo" loading="lazy" alt="" width="18" height="12" />
           {{ t('brand.credit') }}
         </a>
         <span>{{ t('bottom2') }}</span>

@@ -2,6 +2,7 @@
   "gallery": [
     {
       "src": "images/trainer/jcs_01.jpg",
+      "thumbnailSrcset": "images/trainer/jcs_01_400.webp 400w, images/trainer/jcs_01_683.webp 683w",
       "name": {
         "ko": "정찬성",
         "en": "Chan Sung Jung"
@@ -29,6 +30,7 @@
     },
     {
       "src": "images/trainer/bsm.png",
+      "thumbnailSrcset": "images/trainer/bsm_250.webp 250w",
       "name": {
         "ko": "백승민",
         "en": "Seung Min Baek"
@@ -53,6 +55,7 @@
     },
     {
       "src": "images/trainer/hjy.jpg",
+      "thumbnailSrcset": "images/trainer/hjy_400.webp 400w, images/trainer/hjy_550.webp 550w",
       "name": {
         "ko": "홍준영",
         "en": "Jun Young Hong"
@@ -78,6 +81,7 @@
     },
     {
       "src": "images/trainer/hsh.png",
+      "thumbnailSrcset": "images/trainer/hsh_250.webp 250w",
       "name": {
         "ko": "홍승혁",
         "en": "Seung Hyeok Hong"
@@ -101,6 +105,7 @@
     },
     {
       "src": "images/trainer/kmw.png",
+      "thumbnailSrcset": "images/trainer/kmw_241.webp 241w",
       "name": {
         "ko": "김민우",
         "en": "Min Woo Kim"
@@ -124,6 +129,7 @@
     },
     {
       "src": "images/trainer/ckj.png",
+      "thumbnailSrcset": "images/trainer/ckj_225.webp 225w",
       "name": {
         "ko": "최강주",
         "en": "Kang Joo Choi"
@@ -147,6 +153,7 @@
     },
     {
       "src": "images/trainer/pmh.png",
+      "thumbnailSrcset": "images/trainer/pmh_250.webp 250w",
       "name": {
         "ko": "박문호",
         "en": "Moon Ho Park"
@@ -171,6 +178,7 @@
     },
     {
       "src": "images/trainer/chg.png",
+      "thumbnailSrcset": "images/trainer/chg_250.webp 250w",
       "name": {
         "ko": "최한길",
         "en": "Han Gil Choi"

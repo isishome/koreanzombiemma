@@ -1,0 +1,129 @@
+body {
+  margin: 0;
+}
+
+/* 본문 스타일을 받기 전 큰 원본 사진이 모바일 레이아웃 뷰포트를 넓히지 않게 한다. */
+#site-loader[open]:not([data-phase='replay'], [data-phase='leaving']) ~ #app {
+  width: 100%;
+  overflow-x: clip;
+  visibility: hidden;
+}
+
+#site-loader {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: #000014;
+  color: #fff;
+  font:
+    0.85rem/1.5 system-ui,
+    sans-serif;
+}
+
+#site-loader[open] {
+  display: grid;
+  place-items: center;
+}
+
+#site-loader::backdrop {
+  background: transparent;
+}
+
+.entrance-lockup {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.entrance-art {
+  position: relative;
+  display: grid;
+  width: clamp(9rem, min(40vw, 34vh), 15rem);
+  aspect-ratio: 1;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+}
+
+.entrance-art > div {
+  grid-area: 1 / 1;
+}
+
+.entrance-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.entrance-taegeuk {
+  width: 100%;
+}
+
+.entrance-face {
+  width: 78%;
+}
+
+.entrance-silhouette {
+  filter: brightness(0);
+}
+
+.entrance-meter,
+#site-loader-label,
+.entrance-action {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.entrance-symbol {
+  font:
+    300 2rem/1 system-ui,
+    sans-serif;
+}
+.entrance-control {
+  position: absolute;
+  right: max(1.5rem, env(safe-area-inset-right));
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  display: flex;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 0.65rem;
+  align-items: center;
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.entrance-control:focus-visible {
+  outline: 2px solid #00d2ab;
+  outline-offset: 4px;
+}
+
+#site-loader [hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #site-loader[data-phase='leaving'] {
+    opacity: 0;
+    transition: opacity 160ms ease-out;
+  }
+}

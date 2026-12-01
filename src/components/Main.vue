@@ -190,10 +190,10 @@ onUnmounted(() => {
 <template>
   <div v-if="Object.keys(main).length > 0">
     <q-img id="koreanzombie" src="images/main/top_1600.jpg" srcset="images/main/top_400.jpg 400w,
-                images/main/top_800.jpg 800w,
-                images/main/top_1200.jpg 1200w,
-                images/main/top_1600.jpg 1600w" :sizes="sizes" class="net" height="70vh" spinner-color="white"
-      spinner-size="10vh">
+                                      images/main/top_800.jpg 800w,
+                                      images/main/top_1200.jpg 1200w,
+                                      images/main/top_1600.jpg 1600w" :sizes="sizes" class="net" height="70vh"
+      spinner-color="white" spinner-size="10vh">
       <div class="column items-center q-gutter-y-sm bg-transparent absolute-bottom text-weight-bold text-grey-2"
         style="font-size:calc(2vw + 16px);padding-bottom: 6vh;z-index:1;letter-spacing: -0.01em;word-break:keep-all;">
         <div class="text-center" style="line-height:1.2em">{{ main.title[locale] }}</div>
@@ -233,10 +233,10 @@ onUnmounted(() => {
     </div>
     <div id="gym" class="separator" :style="`height:${header}px`"></div>
     <q-img src="images/gym/main_1600.jpg" srcset="images/gym/main_400.jpg 400w,
-                images/gym/main_800.jpg 800w,
-                images/gym/main_1200.jpg 1200w,
-                images/gym/main_1600.jpg 1600w" :sizes="sizes" class="net" :ratio="ratio * 2.1 + 0.6"
-      spinner-color="white" spinner-size="10vh">
+                                      images/gym/main_800.jpg 800w,
+                                      images/gym/main_1200.jpg 1200w,
+                                      images/gym/main_1600.jpg 1600w" :sizes="sizes" class="net"
+      :ratio="ratio * 2.1 + 0.6" spinner-color="white" spinner-size="10vh">
     </q-img>
     <div class="bg-grey-1 padding-title">
       <GallerySlide intersection :transition-duration="500" :title="t('gym')" :sub-title="main.gymDesc[locale]"
@@ -245,10 +245,10 @@ onUnmounted(() => {
     </div>
     <div id="trainer" class="separator" :style="`height:${header}px`"></div>
     <q-img src="images/trainer/main_1600.jpg" srcset="images/trainer/main_400.jpg 400w,
-                images/trainer/main_800.jpg 800w,
-                images/trainer/main_1200.jpg 1200w,
-                images/trainer/main_1600.jpg 1600w" :sizes="sizes" class="net" :ratio="ratio * 1.5 + 0.5"
-      spinner-color="white" spinner-size="10vh">
+                                      images/trainer/main_800.jpg 800w,
+                                      images/trainer/main_1200.jpg 1200w,
+                                      images/trainer/main_1600.jpg 1600w" :sizes="sizes" class="net"
+      :ratio="ratio * 1.5 + 0.5" spinner-color="white" spinner-size="10vh">
     </q-img>
     <div class="bg-grey-1 padding-title">
       <GallerySlide intersection :transition-duration="500" :title="t('trainer')" :sub-title="main.trainerDesc[locale]"

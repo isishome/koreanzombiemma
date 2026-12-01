@@ -29,7 +29,9 @@ test('갤러리와 연혁에 연결된 로컬 사진 및 화면 크기별 사진
     ...data('awards').awards,
   ]
   for (const image of images) {
-    const sources = (image.srcset || '').split(',').map((item) => item.trim().split(/\s+/)[0])
+    const sources = [image.srcset, image.thumbnailSrcset]
+      .filter(Boolean)
+      .flatMap((srcset) => srcset.split(',').map((item) => item.trim().split(/\s+/)[0]))
     for (const path of [image.src, ...sources].filter(Boolean)) {
       assert.ok(existsSync(new URL(`../public/${path}`, import.meta.url)), path)
     }

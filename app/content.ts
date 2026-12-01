@@ -19,11 +19,13 @@ export type MainContent = Record<
 export interface GalleryImage {
   src: string
   srcset?: string
+  thumbnailSrcset?: string
   desc: LocalizedText
 }
 export interface TrainerProfile {
   src: string
   srcset?: string
+  thumbnailSrcset?: string
   name: LocalizedText
   height: LocalizedText
   weight: LocalizedText
@@ -42,6 +44,12 @@ export interface Program {
   name: LocalizedText
   desc: LocalizedText
   icon: string
+  photo?: {
+    prefix: string
+    webpPrefix?: string
+    portrait?: boolean
+    caption: LocalizedText
+  }
 }
 export interface ScheduleClass {
   start: string
@@ -65,39 +73,75 @@ export interface Notice {
   color?: string
 }
 
-const readJson = async <T>(name: string, signal: AbortSignal): Promise<T> => {
-  const response = await fetch(assetUrl(`data/${name}.json`), { signal })
-  if (!response.ok) throw new Error(`${name}.json: HTTP ${response.status}`)
-  return response.json() as Promise<T>
+export interface FightNight {
+  title: LocalizedText
+  edition: string
+  day: string
+  venue: LocalizedText
+  status: string
+  officialUrl: string
+  keyVisual?: {
+    landscape: string
+    landscapeSrcset: string
+    portrait: string
+  }
+  artwork?: {
+    thumbnail?: string
+    src: string
+    srcset: string
+    alt: LocalizedText
+    source: string
+  }
+  mainBout?: {
+    division: LocalizedText
+    fighters: [string, string]
+  }
+  ticketLinks: { name: LocalizedText; url: string }[]
+}
+
+interface DataFiles {
+  main: MainContent
+  master: { gallery: GalleryImage[] }
+  awards: { awards: Award[] }
+  gym: { gallery: GalleryImage[] }
+  trainer: { gallery: TrainerProfile[] }
+  program: { program: Program[] }
+  schedule: ScheduleData
+  notice: { notice: Notice[] }
+  zfn: FightNight
+}
+declare global {
+  interface Window {
+    kzSiteData: {
+      progress: () => { completed: number; total: number; fraction: number }
+      readAll: () => Promise<DataFiles>
+      retryFailed: () => void
+      prepareShell: () => Promise<void>
+      finishView: () => void
+    }
+  }
 }
 
 export const siteContentQuery = queryOptions({
   queryKey: ['site-content'],
-  queryFn: async ({ signal }) => {
-    const [main, master, awards, gym, trainer, program, schedule] = await Promise.all([
-      readJson<MainContent>('main', signal),
-      readJson<{ gallery: GalleryImage[] }>('master', signal),
-      readJson<{ awards: Award[] }>('awards', signal),
-      readJson<{ gallery: GalleryImage[] }>('gym', signal),
-      readJson<{ gallery: TrainerProfile[] }>('trainer', signal),
-      readJson<{ program: Program[] }>('program', signal),
-      readJson<ScheduleData>('schedule', signal),
-    ])
+  retry: false,
+  retryOnMount: false,
+  staleTime: Infinity,
+  networkMode: 'always',
+  queryFn: async () => {
+    const files = await window.kzSiteData.readAll()
     return {
-      main,
-      master: master.gallery,
-      awards: awards.awards,
-      gym: gym.gallery,
-      trainers: trainer.gallery,
-      programs: program.program,
-      schedule,
+      main: files.main,
+      master: files.master.gallery,
+      awards: files.awards.awards,
+      gym: files.gym.gallery,
+      trainers: files.trainer.gallery,
+      programs: files.program.program,
+      schedule: files.schedule,
+      notices: files.notice.notice,
+      event: files.zfn,
     }
   },
-})
-
-export const noticesQuery = queryOptions({
-  queryKey: ['notices'],
-  queryFn: async ({ signal }) => (await readJson<{ notice: Notice[] }>('notice', signal)).notice,
 })
 
 export const assetSrcset = (srcset?: string): string | undefined =>

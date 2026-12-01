@@ -2,30 +2,46 @@
 import {
   computed,
   defineAsyncComponent,
+  nextTick,
   onBeforeUnmount,
+  onMounted,
   ref,
   shallowRef,
+  watch,
   type ObjectDirective,
 } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ArrowLeft, ArrowRight, ArrowUpRight } from '@lucide/vue'
+import type { EmblaCarouselVueType } from 'embla-carousel-vue'
+import { ArrowLeft, ArrowRight } from '@lucide/vue'
 import { assetSrcset, type GalleryImage, type TrainerProfile } from '../content'
 import { assetUrl } from '../shared'
 
 type Photo = GalleryImage | TrainerProfile
+type Carousel = NonNullable<EmblaCarouselVueType[1]['value']>
 const props = defineProps<{ images: Photo[]; title: string }>()
 const { t, locale } = useI18n()
 
 const ContentDialog = defineAsyncComponent(() => import('./ContentDialog.vue'))
 const language = computed(() => (locale.value === 'ko' ? 'ko' : 'en'))
-const track = ref<HTMLElement | null>(null)
+const viewport = ref<HTMLElement | null>(null)
+const carousel = shallowRef<Carousel>()
+const dragComponent = shallowRef<typeof import('./GalleryDrag.vue').default>()
+const reducedMotion = ref(false)
+const activeIndex = ref(0)
+const photoNumber = computed(() => String(activeIndex.value + 1).padStart(2, '0'))
+const photoTotal = computed(() => String(props.images.length).padStart(2, '0'))
 const selected = shallowRef<Photo>()
 const trigger = shallowRef<HTMLElement>()
 const open = ref(false)
 const available = ref(new Set<string>())
+let motionPreference: MediaQueryList | undefined
 let observer: IntersectionObserver | undefined
+let dragLoading: Promise<void> | undefined
 const observerOptions = { rootMargin: '200px', scrollMargin: '0px 200px' }
 const portraits = computed(() => props.images.length > 0 && 'name' in props.images[0])
+const thumbnailSizes = computed(() =>
+  portraits.value ? 'auto, (min-width: 36rem) 22rem, 68vw' : 'auto, (min-width: 64rem) 49rem, 78vw',
+)
 const profileFields = ['height', 'weight', 'style', 'job'] as const
 const socialPlatforms = ['youtube', 'instagram', 'facebook', 'twitter'] as const
 const vNearPhoto: ObjectDirective<HTMLButtonElement> = {
@@ -48,39 +64,122 @@ const vNearPhoto: ObjectDirective<HTMLButtonElement> = {
 
 const imageLabel = (image: Photo): string =>
   ('name' in image ? image.name : image.desc)[language.value]
-const showPhoto = (image: Photo, event: MouseEvent) => {
-  trigger.value = event.currentTarget as HTMLButtonElement
-  selected.value = image
-  open.value = true
+const syncCarousel = (instance: Carousel) => {
+  activeIndex.value = instance.selectedScrollSnap()
+}
+const enableDrag = (instance: Carousel) => {
+  carousel.value = instance
+  if (viewport.value) viewport.value.scrollLeft = 0
+  instance.on('select', syncCarousel).on('reInit', syncCarousel)
+  syncCarousel(instance)
+}
+const syncNativeScroll = () => {
+  const element = viewport.value
+  if (!element || carousel.value) return
+  const photos = Array.from(element.querySelectorAll<HTMLButtonElement>('button'))
+  const center = element.scrollLeft + element.clientWidth / 2
+  let distance = Infinity
+  let nearest = 0
+  for (const [index, photo] of photos.entries()) {
+    const offset = Math.abs(center - photo.offsetLeft - photo.offsetWidth / 2)
+    if (offset < distance) {
+      distance = offset
+      nearest = index
+    }
+  }
+  activeIndex.value = nearest
+}
+const goTo = (index: number, immediate = false) => {
+  if (carousel.value) {
+    carousel.value.scrollTo(index, immediate)
+    return
+  }
+  const element = viewport.value
+  if (!element) return
+  const photo = element.querySelectorAll<HTMLButtonElement>('button')[index]
+  if (!photo) return
+  activeIndex.value = index
+  element.scrollTo({
+    left: photo.offsetLeft + (photo.offsetWidth - element.clientWidth) / 2,
+    behavior: immediate || reducedMotion.value ? 'instant' : 'smooth',
+  })
 }
 const slide = (direction: number) => {
-  const element = track.value
-  if (!element) return
-  const edge = element.scrollWidth - element.clientWidth
-  let left = element.scrollLeft + direction * element.clientWidth
-  if (direction > 0 && element.scrollLeft >= edge - 2) left = 0
-  if (direction < 0 && element.scrollLeft <= 2) left = edge
-  element.scrollTo({
-    left,
-    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-  })
+  const count = props.images.length
+  const next = (activeIndex.value + direction + count) % count
+  goTo(next, Math.abs(next - activeIndex.value) > 1)
+}
+const showPhoto = (index: number, event: MouseEvent) => {
+  goTo(index, true)
+  trigger.value = event.currentTarget as HTMLButtonElement
+  selected.value = props.images[index]
+  open.value = true
 }
 const moveFocus = (event: KeyboardEvent) => {
   if (event.altKey || event.shiftKey || event.metaKey || event.ctrlKey) return
-  const element = track.value
+  const element = viewport.value
   if (!element || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return
   const photos = Array.from(element.querySelectorAll<HTMLButtonElement>('button'))
   if (!photos.length) return
   event.preventDefault()
   const focusedIndex = photos.findIndex((photo) => photo === event.target)
   const step = event.key === 'ArrowRight' ? 1 : -1
-  const trackStart = step === 1 ? -1 : photos.length
-  const index = focusedIndex === -1 ? trackStart : focusedIndex
-  const next = (index + step + photos.length) % photos.length
+  let target = focusedIndex + step
+  if (focusedIndex === -1) target = step === 1 ? activeIndex.value : activeIndex.value - 1
+  const next = (target + photos.length) % photos.length
   photos[next].focus({ preventScroll: true })
-  photos[next].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
+  goTo(next, true)
 }
-onBeforeUnmount(() => observer?.disconnect())
+const syncMotionPreference = () => {
+  reducedMotion.value = motionPreference?.matches ?? false
+  if (reducedMotion.value && carousel.value) {
+    const resumeAt = activeIndex.value
+    carousel.value = undefined
+    void nextTick(() => goTo(resumeAt, true))
+  }
+}
+
+const prepareDrag = (): Promise<void> => {
+  if (
+    dragComponent.value ||
+    reducedMotion.value ||
+    props.images.length < 2 ||
+    !window.IntersectionObserver
+  )
+    return Promise.resolve()
+  dragLoading ??= import('./GalleryDrag.vue')
+    .then((module) => {
+      dragComponent.value = module.default
+    })
+    .catch(() => {
+      // 청크를 받을 수 없으면 이미 표시된 기본 가로 스크롤을 사용한다.
+    })
+    .finally(() => {
+      dragLoading = undefined
+    })
+  return dragLoading
+}
+const prepareEntryPhoto = (image: Photo, event: Event) => {
+  available.value.add(image.src)
+  const request = event as CustomEvent<Set<Promise<void>>>
+  request.detail?.add(prepareDrag())
+}
+
+watch(
+  () => available.value.size > 0 && !reducedMotion.value,
+  (nearby) => {
+    if (nearby) void prepareDrag()
+  },
+)
+onMounted(() => {
+  motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+  syncMotionPreference()
+  motionPreference.addEventListener('change', syncMotionPreference)
+})
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  motionPreference?.removeEventListener('change', syncMotionPreference)
+})
 </script>
 
 <template>
@@ -88,6 +187,10 @@ onBeforeUnmount(() => observer?.disconnect())
     <div class="gallery-bar">
       <h3>{{ t('gallery') }}</h3>
       <div v-if="images.length > 1" class="gallery-controls">
+        <span class="sr-only" aria-live="polite">{{ imageLabel(images[activeIndex]) }}</span>
+        <span class="gallery-count" aria-hidden="true">
+          <b>{{ photoNumber }}</b><span>{{ photoTotal }}</span>
+        </span>
         <button type="button" :aria-label="t('galleryPrevious')" @click="slide(-1)">
           <ArrowLeft aria-hidden="true" />
         </button>
@@ -97,39 +200,64 @@ onBeforeUnmount(() => observer?.disconnect())
       </div>
     </div>
     <div
-      ref="track"
+      ref="viewport"
       :aria-label="title"
       role="region"
       tabindex="0"
-      class="gallery-track"
+      class="gallery-viewport"
+      :data-draggable="!!carousel"
       @keydown="moveFocus"
+      @scrollend="syncNativeScroll"
     >
-      <button
-        v-for="image in images"
-        :key="image.src"
-        v-near-photo
-        :data-photo="image.src"
-        type="button"
-        class="gallery-item"
-        :aria-label="imageLabel(image)"
-        @click="showPhoto(image, $event)"
-      >
-        <span class="gallery-photo">
-          <img
-            v-if="available.has(image.src)"
-            :src="assetUrl(image.src)"
-            :srcset="assetSrcset(image.srcset)"
-            sizes="(min-width: 64rem) 26vw, (min-width: 48rem) 36vw, 75vw"
-            :alt="imageLabel(image)"
-            loading="lazy"
-            decoding="async"
-          />
-        </span>
-        <span class="gallery-caption"
-          >{{ imageLabel(image) }}<ArrowUpRight aria-hidden="true"
-        /></span>
-      </button>
+      <div class="gallery-track">
+        <button
+          v-for="(image, index) in images"
+          :key="image.src"
+          v-near-photo
+          :data-photo="image.src"
+          type="button"
+          class="gallery-item"
+          :aria-label="imageLabel(image)"
+          :aria-current="index === activeIndex ? 'true' : undefined"
+          @prepare-entry-photo="prepareEntryPhoto(image, $event)"
+          @click="showPhoto(index, $event)"
+        >
+          <span class="gallery-photo">
+            <picture v-if="available.has(image.src)">
+              <source
+                v-if="image.thumbnailSrcset"
+                type="image/webp"
+                :srcset="assetSrcset(image.thumbnailSrcset)"
+                :sizes="thumbnailSizes"
+              />
+              <img
+                :src="assetUrl(image.src)"
+                :srcset="assetSrcset(image.srcset)"
+                :sizes="thumbnailSizes"
+                :alt="imageLabel(image)"
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+              />
+            </picture>
+          </span>
+          <span class="gallery-caption">
+            <strong>{{ imageLabel(image) }}</strong>
+            <span v-if="'name' in image" class="profile-caption">
+              <span>{{ image.job[language] }}</span>
+              <span>{{ image.style[language] }}</span>
+            </span>
+          </span>
+        </button>
+      </div>
     </div>
+    <component
+      :is="dragComponent"
+      v-if="dragComponent && viewport && !reducedMotion"
+      :viewport="viewport"
+      :initial-index="activeIndex"
+      @ready="enableDrag"
+    />
     <ContentDialog
       v-if="selected"
       v-model:open="open"
@@ -170,79 +298,156 @@ onBeforeUnmount(() => observer?.disconnect())
 .gallery {
   margin-top: clamp(1.75rem, 4vw, 4rem);
   min-width: 0;
+  --gallery-frame: min(78%, 49rem);
+  --gallery-gap: clamp(0.65rem, 1.8vw, 1.6rem);
 }
 .gallery-bar,
-.gallery-caption,
 .gallery-controls {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 .gallery-bar {
-  border-top: 1px solid currentColor;
-  padding-block: 0.6rem;
+  gap: 1rem;
+  padding-block: 0 0.85rem;
 }
 .gallery-bar h3 {
-  font-size: 1.05rem;
-  font-weight: 750;
+  font-size: clamp(1.15rem, 2vw, 1.65rem);
+  font-weight: 600;
+}
+.gallery-count {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-inline-end: 0.8rem;
+  font: 500 0.9rem/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.gallery-count b {
+  font-size: 1.15rem;
+}
+.gallery-count span::before {
+  content: '';
+  display: inline-block;
+  height: 0.75rem;
+  width: 1px;
+  margin-inline-end: 0.4rem;
+  background: currentColor;
+  transform: skewX(-16deg);
 }
 .gallery-controls button {
   display: grid;
   place-content: center;
   width: var(--control-size);
   height: var(--control-size);
-  border: 1px solid currentColor;
+  border: 1px solid color-mix(in srgb, currentColor 46%, transparent);
+  border-radius: 50%;
+  cursor: pointer;
 }
 .gallery-controls button + button {
-  border-inline-start: 0;
+  margin-inline-start: 0.35rem;
+}
+.gallery-controls button:hover {
+  color: var(--color-paper);
+  background: var(--color-ink);
 }
 .gallery-controls svg {
   width: 1.1rem;
 }
-.gallery-track {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: clamp(14rem, 72vw, 24rem);
-  gap: var(--site-gutter);
+.gallery-viewport {
+  position: relative;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: thin;
-  padding: 3px 3px 1rem;
+}
+.gallery-viewport[data-draggable='true'] {
+  overflow: clip;
+  scroll-snap-type: none;
+  touch-action: pan-y pinch-zoom;
+}
+.gallery-track {
+  display: flex;
+  align-items: center;
+  gap: var(--gallery-gap);
 }
 .gallery-item {
+  flex: 0 0 var(--gallery-frame);
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-self: start;
   text-align: start;
   cursor: pointer;
-  scroll-snap-align: start;
+  scroll-snap-align: center;
+  user-select: none;
+}
+.gallery-viewport[data-draggable='true'] .gallery-item {
+  cursor: grab;
+}
+.gallery-viewport[data-draggable='true']:active .gallery-item {
+  cursor: grabbing;
+}
+.gallery-item:focus-visible {
+  outline-offset: -3px;
 }
 .gallery-photo {
   display: block;
   width: 100%;
-  aspect-ratio: 1.35;
+  aspect-ratio: 3 / 2;
   overflow: hidden;
   background: color-mix(in srgb, currentColor 8%, transparent);
 }
+.gallery-photo picture,
 .gallery-photo img {
+  display: block;
   width: 100%;
   height: 100%;
+}
+.gallery-photo img {
   object-fit: cover;
 }
+.gallery[data-portraits='true'] {
+  --gallery-frame: min(68%, 22rem);
+}
 .gallery[data-portraits='true'] .gallery-photo {
-  aspect-ratio: 4/5;
+  aspect-ratio: 4 / 5;
+  background: var(--color-border);
 }
 .gallery[data-portraits='true'] .gallery-photo img {
-  object-position: 50% 25%;
+  object-position: 50% 22%;
 }
 .gallery-caption {
+  display: block;
   width: 100%;
   padding-block: 0.7rem;
   line-height: 1.3;
-  font-weight: 650;
+  font-size: clamp(1rem, 2vw, 1.4rem);
 }
-.gallery-caption svg {
-  width: 1rem;
+.gallery-caption strong {
+  font-weight: 700;
+}
+.gallery[data-portraits='true'] .gallery-caption strong {
+  font-size: clamp(1.45rem, 2.25vw, 2.25rem);
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+}
+.profile-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin-top: 0.45rem;
+  font-size: 0.92rem;
+}
+.profile-caption span + span {
+  border-inline-start: 1px solid currentColor;
+  padding-inline-start: 0.75rem;
+}
+.gallery-item:not([aria-current]) .gallery-photo {
+  transform: scale(0.94);
+}
+.gallery-item:is(:hover, :focus-visible) .gallery-caption strong {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
 }
 .profile-details {
   display: grid;
@@ -270,19 +475,13 @@ onBeforeUnmount(() => observer?.disconnect())
   text-decoration: underline;
 }
 @media (min-width: 48rem) {
-  .gallery-track {
-    grid-auto-columns: calc((100% - 2 * var(--site-gutter)) / 3);
-  }
-  .gallery[data-portraits='true'] .gallery-track {
-    grid-auto-columns: calc((100% - 3 * var(--site-gutter)) / 4);
+  .gallery-photo {
+    aspect-ratio: 1.85;
   }
 }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .gallery-photo img {
-    transition: transform 0.18s ease-out;
-  }
-  .gallery-item:hover img {
-    transform: scale(1.025);
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-photo {
+    transition: transform 240ms ease-out;
   }
 }
 </style>

@@ -1,4 +1,9 @@
-import { createRouter, createWebHistory, type Router } from 'vue-router'
+import {
+  createRouter,
+  createWebHistory,
+  type RouteLocationNormalized,
+  type Router,
+} from 'vue-router'
 
 export const sections = [
   'gym',
@@ -17,6 +22,11 @@ const firstRender = new Promise<void>((resolve) => {
 
 export const onContentReady = () => markContentReady()
 
+export const sectionForRoute = (route: RouteLocationNormalized) => {
+  if (route.hash) return route.hash.slice(1)
+  return typeof route.params.sec === 'string' ? route.params.sec : undefined
+}
+
 const loadSiteContent = () => import('./SiteContent.vue')
 
 export const router: Router = createRouter({
@@ -30,8 +40,8 @@ export const router: Router = createRouter({
     if (router.currentRoute.value.fullPath !== to.fullPath) return false
     if (savedPosition) return savedPosition
 
-    const section = to.params.sec
-    const el = typeof section === 'string' ? document.getElementById(section.toLowerCase()) : null
+    const section = sectionForRoute(to)
+    const el = section ? document.getElementById(section.toLowerCase()) : null
     if (el) {
       const headerHeight =
         document.querySelector('.site-header')?.getBoundingClientRect().height ?? 0

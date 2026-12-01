@@ -1,5 +1,13 @@
 {
   "language": "언어",
+  "entrance": {
+    "opening": "사이트를 여는 중입니다.",
+    "progress": "콘텐츠 로딩 진행률",
+    "failed": "정보를 불러오지 못했습니다.",
+    "retry": "다시 시도",
+    "replay": "오프닝 다시 보기",
+    "close": "닫기"
+  },
   "locales": [
     {
       "label": "한국어",
@@ -20,7 +28,7 @@
   "program": "프로그램",
   "schedule": "일정표",
   "contact": "오시는길",
-  "bottom1": "Copyright {'@'} 2022",
+  "bottom1": "Copyright © 2026",
   "bottom2": "All Right Reserved.",
   "week": {
     "mon": "월요일",

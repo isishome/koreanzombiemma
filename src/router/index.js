@@ -26,7 +26,13 @@ export const router = createRouter({
 })
 
 router.beforeEach(async (to, from, next) => {
-  const locale = Cookies.has('kz.lang') ? Cookies.get('kz.lang') : Quasar.lang.getLocale().substring(0, 2)
+  let locale = Cookies.has('kz.lang') ? Cookies.get('kz.lang') : Quasar.lang.getLocale().substring(0, 2)
+
+  if (!['ko', 'en'].includes(locale)) {
+    locale = 'en'
+    Cookies.set('kz.lang', locale, { path: '/', expires: '7300d' })
+  }
+
 
   // load locale messages
   await loadLocaleMessages(locale)

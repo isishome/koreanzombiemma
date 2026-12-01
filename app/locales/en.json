@@ -1,5 +1,13 @@
 {
   "language": "Language",
+  "entrance": {
+    "opening": "Opening the gym.",
+    "progress": "Content loading progress",
+    "failed": "The gym information could not be loaded.",
+    "retry": "Try again",
+    "replay": "Replay the intro",
+    "close": "Close"
+  },
   "locales": [
     {
       "label": "한국어",
@@ -20,7 +28,7 @@
   "program": "Program",
   "schedule": "Schedule",
   "contact": "Contact",
-  "bottom1": "Copyright {'@'}2022",
+  "bottom1": "Copyright © 2026",
   "bottom2": "All Right Reserved.",
   "week": {
     "mon": "Monday",

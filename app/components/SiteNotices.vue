@@ -1,21 +1,22 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useQuery } from '@tanstack/vue-query'
-import { noticeIsActive, noticesQuery } from '../content'
+import { noticeIsActive, type Notice } from '../content'
 import { assetUrl, getCookie, setCookie } from '../shared'
 
+const props = defineProps<{ notices: Notice[] }>()
 const { locale, t } = useI18n()
-const { data: notices } = useQuery(noticesQuery)
 
-const ContentDialog = defineAsyncComponent(() => import('./ContentDialog.vue'))
+const loadDialog = () => import('./ContentDialog.vue')
+const ContentDialog = defineAsyncComponent(loadDialog)
+const noticePhoto = ref<HTMLImageElement>()
 const language = computed(() => (locale.value === 'ko' ? 'ko' : 'en'))
 const dismissed = ref(new Set<number>())
 const suppressed = ref(new Set<string>())
 const nextNotice = computed(() => {
   const now = Date.now()
-  return notices.value
-    ?.map((notice, index) => ({ notice, index }))
+  return props.notices
+    .map((notice, index) => ({ notice, index }))
     .find(
       ({ notice, index }) =>
         !dismissed.value.has(index) &&
@@ -25,6 +26,15 @@ const nextNotice = computed(() => {
     )
 })
 
+const imageUrl = computed(() => assetUrl(nextNotice.value?.notice.img || 'images/gym/main_800.jpg'))
+const prepareNotice = (event: Event) => {
+  if (!nextNotice.value) return
+  const pending = (event as CustomEvent<Set<Promise<void>>>).detail
+  const image = noticePhoto.value ?? new Image()
+  if (!noticePhoto.value) image.src = imageUrl.value
+  pending.add(loadDialog().then(() => undefined))
+  pending.add(image.decode())
+}
 const dismiss = (remember = false) => {
   const active = nextNotice.value
   if (!active) return
@@ -34,6 +44,8 @@ const dismiss = (remember = false) => {
   }
   dismissed.value.add(active.index)
 }
+onMounted(() => document.addEventListener('prepare-entry-notice', prepareNotice))
+onBeforeUnmount(() => document.removeEventListener('prepare-entry-notice', prepareNotice))
 </script>
 
 <template>
@@ -49,7 +61,8 @@ const dismiss = (remember = false) => {
     "
   >
     <img
-      :src="assetUrl(nextNotice.notice.img || 'images/gym/main_800.jpg')"
+      ref="noticePhoto"
+      :src="imageUrl"
       alt=""
       class="mb-3 max-h-[40dvh] w-full object-contain"
     />
