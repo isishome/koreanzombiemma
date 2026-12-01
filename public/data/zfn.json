@@ -1,0 +1,16 @@
+{
+  "id": "zfn-05",
+  "title": { "ko": "궁중잔치 : TAL", "en": "TAL" },
+  "edition": "Z-FIGHT NIGHT 05",
+  "day": "2026-12-19",
+  "timeZone": "Asia/Seoul",
+  "venue": { "ko": "인스파이어 아레나", "en": "INSPIRE Arena" },
+  "status": "scheduled",
+  "verifiedAt": "2026-12-01",
+  "officialUrl": "https://zfnofficial.com/upcoming",
+  "sourceUrl": "https://zfnofficial.com/84",
+  "ticketLinks": [
+    { "name": { "ko": "티켓링크", "en": "Ticketlink" }, "url": "https://www.ticketlink.co.kr/product/66997" },
+    { "name": { "ko": "NOL 티켓", "en": "NOL Ticket" }, "url": "https://nol.yanolja.com/ticket/products/26016582" }
+  ]
+}

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Enjoy MMA with Korean Zombie" />
+    <meta property="og:url" content="https://work.serasome.com/koreanzombiemma" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Korean Zombie MMA" />
+    <meta property="og:description" content="Korean Zombie MMA WebSite" />
+    <meta property="og:image" content="https://work.serasome.com/koreanzombiemma/images/og.jpg" />
+    <meta property="og:image:width" content="800" />
+    <meta property="og:image:height" content="400" />
+    <title>Korean Zombie MMA</title>
+    <link rel="icon" href="%BASE_URL%favicon.ico" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="%BASE_URL%images/icon/apple-touch-icon.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="%BASE_URL%images/icon/favicon-32x32.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="%BASE_URL%images/icon/favicon-16x16.png"
+    />
+    <link rel="manifest" href="%BASE_URL%images/icon/site.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link
+      rel="preload"
+      as="font"
+      href="../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      fetchpriority="high"
+      imagesrcset="%BASE_URL%images/editorial/hero-400.webp 400w, %BASE_URL%images/editorial/hero-800.webp 800w, %BASE_URL%images/editorial/hero-1200.webp 1200w, %BASE_URL%images/editorial/hero-1600.webp 1600w"
+      imagesizes="(min-width: 1600px) 820px, (min-width: 768px) 54vw, 100vw"
+    />
+    <style>
+      #site-loader {
+        position: fixed;
+        inset: auto 1rem 1rem auto;
+        z-index: 15;
+        display: flex;
+        gap: 0.6rem;
+        padding: 0.5rem 0.75rem;
+        align-items: center;
+        pointer-events: none;
+        background: #21231f;
+        color: #fff;
+        font:
+          0.8rem/1.4 system-ui,
+          sans-serif;
+      }
+      .loader-mark {
+        display: grid;
+        place-items: center;
+        width: 2.25rem;
+      }
+      .loader-mark img {
+        grid-area: 1 / 1;
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .loader-mark img + img {
+        width: 78%;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="site-loader" role="status" aria-atomic="true" data-phase="boot">
+      <div class="loader-mark" aria-hidden="true">
+        <img src="%BASE_URL%images/tg.svg" alt="" width="160" height="160" />
+        <img src="./assets/kz-entrance.svg" alt="" width="125" height="108" />
+      </div>
+      <span id="site-loader-label">사이트를 여는 중입니다.</span>
+    </div>
+    <noscript
+      ><style>
+        #site-loader {
+          display: none;
+        }
+      </style></noscript
+    >
+    <div id="app">
+      <header class="site-header">
+        <div class="header-inner">
+          <a class="site-title" href="%BASE_URL%">
+            <img src="%BASE_URL%images/main/logosss.png" width="50" height="57" alt="" />
+            <span lang="en">Korean Zombie <strong>MMA</strong></span>
+          </a>
+          <a class="header-call" href="{{gym.tel}}">입관 상담 <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+      <main id="site-main">
+        <section id="koreanzombie" class="brand-hero">
+          <div class="hero-copy">
+            <p class="hero-location">서울 강남 · 종합격투기 체육관</p>
+            <h1 class="hero-title" lang="en" aria-label="Korean Zombie MMA">
+              <span>Korean</span><span>Zombie</span><span>MMA</span>
+            </h1>
+            <figure class="hero-quote">
+              <blockquote>{{gym.title}}</blockquote>
+              <figcaption>{{gym.name}}</figcaption>
+            </figure>
+            <div class="hero-actions">
+              <a href="{{gym.tel}}" class="call-action"
+                >입관 상담 <span aria-hidden="true">↗</span></a
+              >
+              <a
+                href="https://zfnofficial.com/upcoming"
+                class="event-action"
+                target="_blank"
+                rel="noopener noreferrer"
+                >ZFN 공식 일정 <span aria-hidden="true">↗</span></a
+              >
+            </div>
+          </div>
+          <figure class="hero-figure">
+            <div class="hero-frame">
+              <picture>
+                <source
+                  type="image/webp"
+                  srcset="
+                    %BASE_URL%images/editorial/hero-400.webp   400w,
+                    %BASE_URL%images/editorial/hero-800.webp   800w,
+                    %BASE_URL%images/editorial/hero-1200.webp 1200w,
+                    %BASE_URL%images/editorial/hero-1600.webp 1600w
+                  "
+                  sizes="(min-width: 1600px) 820px, (min-width: 768px) 54vw, 100vw"
+                />
+                <img
+                  src="%BASE_URL%images/master/master_10_800.jpg"
+                  srcset="
+                    %BASE_URL%images/master/master_10_400.jpg   400w,
+                    %BASE_URL%images/master/master_10_800.jpg   800w,
+                    %BASE_URL%images/master/master_10_1200.jpg 1200w,
+                    %BASE_URL%images/master/master_10_1600.jpg 1600w
+                  "
+                  sizes="(min-width: 1600px) 820px, (min-width: 768px) 54vw, 100vw"
+                  width="1600"
+                  height="1067"
+                  alt="미트를 향해 레프트 훅을 연습하는 정찬성"
+                  fetchpriority="high"
+                />
+              </picture>
+            </div>
+            <figcaption>정찬성의 미트 훈련</figcaption>
+          </figure>
+        </section>
+        <noscript
+          ><address class="offline-contact">
+            {{gym.address}} · <a href="{{gym.tel}}">{{gym.phone}}</a>
+          </address></noscript
+        >
+      </main>
+    </div>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>

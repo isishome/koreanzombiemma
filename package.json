@@ -1,23 +1,51 @@
 {
   "name": "korea-zombie-mma",
-  "version": "0.0.0",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24.22.3 <25"
+  },
+  "packageManager": "npm@11.19.1",
   "scripts": {
     "dev": "vite --host",
-    "build": "vite build",
-    "preview": "vite preview --port 4173"
+    "build": "vite build && node scripts/build-section-pages.mjs",
+    "preview": "vite preview --port 4173",
+    "typecheck": "vue-tsc --noEmit",
+    "lint": "eslint app tests .storybook scripts/build-section-pages.mjs *.js",
+    "lint:fix": "npm run lint -- --fix",
+    "format": "prettier --write app tests .storybook scripts/build-section-pages.mjs *.js package.json tsconfig.json",
+    "format:check": "prettier --check app tests .storybook scripts/build-section-pages.mjs *.js package.json tsconfig.json",
+    "test": "node --test tests/content.test.mjs",
+    "test:e2e": "playwright test",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@quasar/extras": "^1.14.2",
-    "axios": "^0.27.2",
-    "pinia": "^2.0.14",
-    "quasar": "^2.7.5",
-    "vue": "3",
-    "vue-i18n": "^9.1.10",
-    "vue-router": "^4.0.16"
+    "@fontsource/barlow-condensed": "^5.3.0",
+    "@lucide/vue": "^1.0.0",
+    "@tanstack/vue-query": "^5.0.0",
+    "reka-ui": "^2.0.0",
+    "vue": "^3.5.0",
+    "vue-i18n": "^11.1.0",
+    "vue-router": "^4.6.0"
   },
   "devDependencies": {
-    "@quasar/vite-plugin": "^1.0.10",
-    "@vitejs/plugin-vue": "^2.3.3",
-    "vite": "^2.9.12"
+    "@axe-core/playwright": "^4.10.0",
+    "@intlify/eslint-plugin-vue-i18n": "^4.0.0",
+    "@playwright/test": "^1.56.0",
+    "@storybook/vue3-vite": "^10.0.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "@vue/eslint-config-prettier": "^10.2.0",
+    "@vue/eslint-config-typescript": "^14.6.0",
+    "eslint": "^10.0.0",
+    "eslint-plugin-vue": "^10.5.0",
+    "prettier": "^3.6.0",
+    "storybook": "^10.0.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.0.0",
+    "vue-tsc": "^3.0.0"
   }
 }
