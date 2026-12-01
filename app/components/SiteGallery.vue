@@ -15,6 +15,7 @@ import type { EmblaCarouselVueType } from 'embla-carousel-vue'
 import { ArrowLeft, ArrowRight } from '@lucide/vue'
 import { assetSrcset, type GalleryImage, type TrainerProfile } from '../content'
 import { assetUrl } from '../shared'
+import TrainerPortrait from './TrainerPortrait.vue'
 
 type Photo = GalleryImage | TrainerProfile
 type Carousel = NonNullable<EmblaCarouselVueType[1]['value']>
@@ -39,9 +40,7 @@ let observer: IntersectionObserver | undefined
 let dragLoading: Promise<void> | undefined
 const observerOptions = { rootMargin: '200px', scrollMargin: '0px 200px' }
 const portraits = computed(() => props.images.length > 0 && 'name' in props.images[0])
-const thumbnailSizes = computed(() =>
-  portraits.value ? 'auto, (min-width: 36rem) 22rem, 68vw' : 'auto, (min-width: 64rem) 49rem, 78vw',
-)
+const thumbnailSizes = 'auto, (min-width: 64rem) 49rem, 78vw'
 const profileFields = ['height', 'weight', 'style', 'job'] as const
 const socialPlatforms = ['youtube', 'instagram', 'facebook', 'twitter'] as const
 const vNearPhoto: ObjectDirective<HTMLButtonElement> = {
@@ -228,23 +227,26 @@ onBeforeUnmount(() => {
           @click="showPhoto(index, $event)"
         >
           <span class="gallery-photo">
-            <picture v-if="available.has(image.src)">
-              <source
-                v-if="image.thumbnailSrcset"
-                type="image/webp"
-                :srcset="assetSrcset(image.thumbnailSrcset)"
-                :sizes="thumbnailSizes"
-              />
-              <img
-                :src="assetUrl(image.src)"
-                :srcset="assetSrcset(image.srcset)"
-                :sizes="thumbnailSizes"
-                :alt="imageLabel(image)"
-                loading="lazy"
-                decoding="async"
-                draggable="false"
-              />
-            </picture>
+            <template v-if="available.has(image.src)">
+              <TrainerPortrait v-if="'name' in image" :trainer="image" :alt="imageLabel(image)" />
+              <picture v-else>
+                <source
+                  v-if="image.thumbnailSrcset"
+                  type="image/webp"
+                  :srcset="assetSrcset(image.thumbnailSrcset)"
+                  :sizes="thumbnailSizes"
+                />
+                <img
+                  :src="assetUrl(image.src)"
+                  :srcset="assetSrcset(image.srcset)"
+                  :sizes="thumbnailSizes"
+                  :alt="imageLabel(image)"
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                />
+              </picture>
+            </template>
           </span>
           <span class="gallery-caption">
             <strong>{{ imageLabel(image) }}</strong>
@@ -269,7 +271,14 @@ onBeforeUnmount(() => {
       :title="imageLabel(selected)"
       :return-focus="trigger"
     >
+      <TrainerPortrait
+        v-if="'name' in selected"
+        class="profile-portrait"
+        :trainer="selected"
+        :alt="imageLabel(selected)"
+      />
       <img
+        v-else
         :src="assetUrl(selected.src)"
         :srcset="assetSrcset(selected.srcset)"
         sizes="(min-width: 44rem) 40rem, 90vw"
@@ -407,10 +416,17 @@ onBeforeUnmount(() => {
   object-fit: cover;
 }
 .gallery[data-portraits='true'] {
-  --gallery-frame: min(68%, 22rem);
+  --gallery-frame: min(68%, 18rem);
+}
+.gallery[data-portraits='true'] .gallery-track {
+  align-items: flex-start;
+}
+/* 순환 너비를 계산할 때 Embla는 마지막 카드의 끝 여백을 읽는다. */
+.gallery[data-portraits='true'] .gallery-item:last-child {
+  margin-inline-end: var(--gallery-gap);
 }
 .gallery[data-portraits='true'] .gallery-photo {
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 2 / 3;
   background: var(--color-surface);
 }
 .gallery-caption {
@@ -422,9 +438,6 @@ onBeforeUnmount(() => {
 }
 .gallery-caption strong {
   font-weight: 700;
-}
-.gallery[data-portraits='true'] .gallery-photo img {
-  object-position: 50% 22%;
 }
 .gallery[data-portraits='true'] .gallery-caption strong {
   font-size: clamp(1.45rem, 2.25vw, 2.25rem);
@@ -443,7 +456,7 @@ onBeforeUnmount(() => {
   border-inline-start: 1px solid currentColor;
   padding-inline-start: 0.75rem;
 }
-.gallery-item:not([aria-current]) .gallery-photo img {
+.gallery[data-portraits='false'] .gallery-item:not([aria-current]) .gallery-photo img {
   filter: brightness(0.45) saturate(0.7);
 }
 .gallery-item:is(:hover, :focus-visible) .gallery-caption strong {
@@ -455,6 +468,10 @@ onBeforeUnmount(() => {
   grid-template-columns: auto 1fr;
   column-gap: 1rem;
   margin-top: 1.25rem;
+}
+.profile-portrait {
+  width: min(100%, 38dvh, 18rem);
+  margin-inline: auto;
 }
 .profile-details dt,
 .profile-details dd {

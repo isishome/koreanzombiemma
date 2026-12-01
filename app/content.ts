@@ -26,6 +26,13 @@ export interface TrainerProfile {
   src: string
   srcset?: string
   thumbnailSrcset?: string
+  framing?: {
+    width: number
+    left: number
+    top: number
+    mask?: string
+    saturation?: number
+  }
   name: LocalizedText
   height: LocalizedText
   weight: LocalizedText

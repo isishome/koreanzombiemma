@@ -2,6 +2,12 @@
   "gallery": [
     {
       "src": "images/trainer/jcs_01.jpg",
+      "framing": {
+        "width": 246.3,
+        "left": -71,
+        "top": -3.8,
+        "mask": "images/trainer/jcs_01-mask.svg"
+      },
       "thumbnailSrcset": "images/trainer/jcs_01_400.webp 400w, images/trainer/jcs_01_683.webp 683w",
       "name": {
         "ko": "정찬성",
@@ -30,6 +36,13 @@
     },
     {
       "src": "images/trainer/bsm.png",
+      "framing": {
+        "width": 168.2,
+        "left": -30.8,
+        "top": 8,
+        "mask": "images/trainer/bsm-mask.png",
+        "saturation": 0.48
+      },
       "thumbnailSrcset": "images/trainer/bsm_250.webp 250w",
       "name": {
         "ko": "백승민",
@@ -55,6 +68,12 @@
     },
     {
       "src": "images/trainer/hjy.jpg",
+      "framing": {
+        "width": 246.3,
+        "left": -74.4,
+        "top": -32.2,
+        "mask": "images/trainer/hjy-mask.svg"
+      },
       "thumbnailSrcset": "images/trainer/hjy_400.webp 400w, images/trainer/hjy_550.webp 550w",
       "name": {
         "ko": "홍준영",
@@ -81,6 +100,13 @@
     },
     {
       "src": "images/trainer/hsh.png",
+      "framing": {
+        "width": 169.8,
+        "left": -38.5,
+        "top": 6.7,
+        "mask": "images/trainer/hsh-mask.png",
+        "saturation": 0.46
+      },
       "thumbnailSrcset": "images/trainer/hsh_250.webp 250w",
       "name": {
         "ko": "홍승혁",
@@ -105,6 +131,12 @@
     },
     {
       "src": "images/trainer/kmw.png",
+      "framing": {
+        "width": 134.5,
+        "left": -20.5,
+        "top": 3.6,
+        "mask": "images/trainer/kmw-mask.png"
+      },
       "thumbnailSrcset": "images/trainer/kmw_241.webp 241w",
       "name": {
         "ko": "김민우",
@@ -129,6 +161,12 @@
     },
     {
       "src": "images/trainer/ckj.png",
+      "framing": {
+        "width": 166.6,
+        "left": -28.5,
+        "top": 2.2,
+        "mask": "images/trainer/ckj-mask.png"
+      },
       "thumbnailSrcset": "images/trainer/ckj_225.webp 225w",
       "name": {
         "ko": "최강주",
@@ -153,6 +191,12 @@
     },
     {
       "src": "images/trainer/pmh.png",
+      "framing": {
+        "width": 173.2,
+        "left": -30.9,
+        "top": 1.4,
+        "mask": "images/trainer/pmh-mask.png"
+      },
       "thumbnailSrcset": "images/trainer/pmh_250.webp 250w",
       "name": {
         "ko": "박문호",
@@ -178,6 +222,12 @@
     },
     {
       "src": "images/trainer/chg.png",
+      "framing": {
+        "width": 186.1,
+        "left": -40.3,
+        "top": -4.5,
+        "mask": "images/trainer/chg-mask.png"
+      },
       "thumbnailSrcset": "images/trainer/chg_250.webp 250w",
       "name": {
         "ko": "최한길",
