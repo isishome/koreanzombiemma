@@ -393,6 +393,17 @@ body {
   .brand-hero::before {
     display: none;
   }
+  /* 같은 사진을 크게 흐리고 어둡게 깔아 왼쪽에도 경기장 조명의 색과 깊이가 이어지게 한다 */
+  .brand-hero::after {
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    content: '';
+    background: url('/images/main/top_400.webp') 70% 30% / cover no-repeat;
+    filter: blur(56px) saturate(1.3) brightness(0.42);
+    transform: scale(1.25);
+    mask-image: linear-gradient(180deg, #000 55%, transparent 98%);
+  }
   /* 히어로 높이를 사진 높이에 맞춰 경력 띠가 사진 바로 아래에 오게 한다 */
   .brand-hero {
     min-height: auto;
