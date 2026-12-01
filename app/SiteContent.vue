@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
-import { Play } from '@lucide/vue'
+import { Play, X } from '@lucide/vue'
 import { useQuery } from '@tanstack/vue-query'
 import { bannerSrcset, siteContentQuery } from './content'
 import { assetUrl } from './shared'
@@ -62,6 +62,15 @@ const startVideo = async () => {
   void video.value?.play().catch(() => {
     /* 재생 정책으로 차단되면 기본 컨트롤을 사용한다. */
   })
+}
+// 영상을 닫거나 끝까지 보면 표지 사진으로 돌아간다.
+const closeVideo = () => {
+  video.value?.pause()
+  showVideo.value = false
+}
+const toggleVideo = () => {
+  if (showVideo.value) closeVideo()
+  else void startVideo()
 }
 
 watch(
@@ -221,8 +230,10 @@ watch(
             controls
             playsinline
             :aria-label="t('archiveVideo')"
+            @ended="closeVideo"
           />
-          <button v-else type="button" class="video-preview" @click="startVideo">
+          <!-- 마우스로 표지를 눌러도 재생한다. 키보드와 화면 낭독기는 아래 버튼을 쓴다. -->
+          <div v-else class="video-preview" @click="startVideo">
             <img
               :src="assetUrl('images/master/master_11_800.jpg')"
               :srcset="bannerSrcset('images/master/master_11')"
@@ -231,7 +242,12 @@ watch(
               loading="lazy"
               decoding="async"
             />
-            <span><Play aria-hidden="true" />{{ t('playArchiveVideo') }}</span>
+            <span class="play-mark" aria-hidden="true"><Play /></span>
+          </div>
+          <button type="button" class="film-toggle" @click="toggleVideo">
+            <X v-if="showVideo" aria-hidden="true" />
+            <Play v-else aria-hidden="true" />
+            {{ showVideo ? t('closeArchiveVideo') : t('playArchiveVideo') }}
           </button>
         </div>
         <div>
@@ -519,11 +535,10 @@ watch(
   aspect-ratio: 16/9;
   background: var(--color-surface);
 }
+/* 표지 가운데의 큰 재생 표시로 영상임을 바로 알 수 있게 한다 */
 .video-preview {
-  display: grid;
+  position: relative;
   cursor: pointer;
-  width: 100%;
-  text-align: start;
 }
 .video-preview img {
   display: block;
@@ -532,28 +547,57 @@ watch(
   object-fit: cover;
   object-position: 50% 35%;
 }
-.video-preview span {
+.play-mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--color-bg) 35%, transparent);
+}
+.play-mark svg {
+  width: clamp(4rem, 7vw, 5.5rem);
+  height: clamp(4rem, 7vw, 5.5rem);
+  padding: 1.35rem 1.2rem 1.35rem 1.5rem;
+  border-radius: 50%;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  fill: currentColor;
+}
+/* 재생과 사진으로 돌아가기는 영상 아래 같은 자리의 한 버튼이 맡는다 */
+.film-toggle {
   display: inline-flex;
   align-items: center;
-  justify-self: start;
   gap: 0.65rem;
-  padding-top: 0.8rem;
   min-height: var(--control-size);
+  margin-top: 0.8rem;
   font-weight: 650;
+  cursor: pointer;
 }
-.video-preview svg {
+.film-toggle svg {
   width: 2.4rem;
   height: 2.4rem;
   padding: 0.67rem;
   border-radius: 50%;
   background: var(--color-brand);
   color: var(--color-on-brand);
-  fill: currentColor;
 }
-.video-preview:hover span,
-.video-preview:focus-visible span {
+.film-toggle:is(:hover, :focus-visible) {
   text-decoration: underline;
   text-underline-offset: 0.25em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .play-mark {
+    transition: background-color 200ms ease-out;
+  }
+  .play-mark svg {
+    transition: transform 200ms ease-out;
+  }
+  .video-preview:hover .play-mark {
+    background: color-mix(in srgb, var(--color-bg) 15%, transparent);
+  }
+  .video-preview:hover .play-mark svg {
+    transform: scale(1.08);
+  }
 }
 .awards-title {
   padding-bottom: 0.6rem;

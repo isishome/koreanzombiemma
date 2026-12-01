@@ -162,4 +162,17 @@ test('아카이브 영상은 재생을 선택할 때만 네트워크로 읽는�
   await play.click()
   await requested
   await expect(legacy.locator('video')).toHaveAttribute('controls', '')
+
+  // 재생 중에는 같은 자리의 버튼으로 표지 사진에 돌아갈 수 있다.
+  const back = legacy.getByRole('button', { name: '사진으로 돌아가기' })
+  await back.click()
+  await expect(legacy.locator('video')).toHaveCount(0)
+  await expect(legacy.locator('.video-preview img')).toBeVisible()
+  await expect(play).toBeFocused()
+
+  // 끝까지 재생하면 표지 사진으로 돌아간다.
+  await play.click()
+  await legacy.locator('video').dispatchEvent('ended')
+  await expect(legacy.locator('video')).toHaveCount(0)
+  await expect(legacy.locator('.video-preview img')).toBeVisible()
 })
