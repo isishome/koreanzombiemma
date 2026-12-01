@@ -1,0 +1,114 @@
+{
+  "program": [
+    {
+      "name": {
+        "ko": "종합격투기",
+        "en": "MMA"
+      },
+      "icon": "sports_mma",
+      "photo": {
+        "prefix": "images/master/master_04_",
+        "webpPrefix": "images/editorial/training-",
+        "portrait": true,
+        "caption": {
+          "ko": "케이지에서 파트너와 하이킥을 연습하는 정찬성",
+          "en": "Chan Sung Jung practicing a high kick with a partner in the cage"
+        }
+      },
+      "desc": {
+        "ko": "타격, 주짓수, 레슬링과 컨디셔닝을 한 수업에서 함께 훈련합니다.",
+        "en": "Practice striking, jiu-jitsu, wrestling and conditioning together in one MMA session."
+      }
+    },
+    {
+      "name": {
+        "ko": "주짓수 트레이닝",
+        "en": "Jiu-Jitsu Training"
+      },
+      "icon": "handshake",
+      "photo": {
+        "prefix": "images/gym/gym_10_",
+        "caption": {
+          "ko": "훈련장 바닥에 깔린 파란 지브라 매트",
+          "en": "Blue Zebra mats on the training floor"
+        }
+      },
+      "desc": {
+        "ko": "코치와 선수부의 지도에 따라 주짓수를 연습합니다. 초보부터 숙련자까지 참여하는 프로그램입니다.",
+        "en": "Beginners and experienced practitioners train jiu-jitsu with coaches and team athletes."
+      }
+    },
+    {
+      "name": {
+        "ko": "타격 / 복싱 트레이닝",
+        "en": "Hit / Boxing Training"
+      },
+      "icon": "sports_mma",
+      "photo": {
+        "prefix": "images/master/master_07_",
+        "caption": {
+          "ko": "케이지에서 왼손 훅을 연습하는 정찬성",
+          "en": "Chan Sung Jung practicing a left hook in the cage"
+        }
+      },
+      "desc": {
+        "ko": "코리안 좀비 MMA 코치진과 함께 타격과 복싱을 훈련합니다.",
+        "en": "Train striking and boxing with the Korean Zombie MMA coaching team."
+      }
+    },
+    {
+      "name": {
+        "ko": "레슬링 트레이닝",
+        "en": "Wrestling Training"
+      },
+      "icon": "sports_kabaddi",
+      "photo": {
+        "prefix": "images/gym/gym_03_",
+        "caption": {
+          "ko": "벽면 패드를 따라 넓게 펼쳐진 매트 공간",
+          "en": "The open mat space along the padded walls"
+        }
+      },
+      "desc": {
+        "ko": "관원과 코치가 함께 레슬링을 연습하는 전신 훈련입니다.",
+        "en": "Practice wrestling as a full-body session with fellow members and coaches."
+      }
+    },
+    {
+      "name": {
+        "ko": "다이어트 복싱 / 킥복싱",
+        "en": "Boxing / Kick Boxing Diet"
+      },
+      "icon": "health_and_safety",
+      "photo": {
+        "prefix": "images/gym/gym_08_",
+        "caption": {
+          "ko": "훈련장 한쪽에 나란히 걸린 샌드백",
+          "en": "Heavy bags hanging along the edge of the mat"
+        }
+      },
+      "desc": {
+        "ko": "운동을 목적으로 복싱과 킥복싱을 배우는 수업입니다.",
+        "en": "Learn boxing and kickboxing as a fitness workout."
+      }
+    },
+    {
+      "name": {
+        "ko": "크로스핏 트레이닝",
+        "en": "CrossFit Training"
+      },
+      "icon": "fitness_center",
+      "photo": {
+        "prefix": "images/gym/gym_07_",
+        "caption": {
+          "ko": "거울 앞에 무게별로 놓인 케틀벨",
+          "en": "Kettlebells lined up by weight in front of the mirror"
+        }
+      },
+      "desc": {
+        "ko": "그룹원들과 함께 다양한 동작을 빠른 템포로 이어가는 컨디셔닝 수업입니다.",
+        "en": "Move through a range of exercises at a brisk pace in a group conditioning session."
+      }
+    }
+  ]
+}
