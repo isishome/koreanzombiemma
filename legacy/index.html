@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta charset="UTF-8" />
+    <script data-plan='{"modules":[{"path":"assets/index-z43Fznjs.js","bytes":227609},{"path":"assets/index-olx4My9m.css","bytes":73478},{"path":"assets/SiteContent-DCSGmz5e.js","bytes":24435},{"path":"assets/SiteContent-Cqi6hgX2.css","bytes":23165}],"font":{"path":"assets/barlow-condensed-latin-800-normal-BKzMuPgK.woff2","bytes":22464},"header":{"path":"images/main/logosss.png","bytes":3193},"hero":[{"path":"images/main/top_400.webp","bytes":8500,"width":400},{"path":"images/main/top_800.webp","bytes":23426,"width":800},{"path":"images/main/top_1200.webp","bytes":43406,"width":1200},{"path":"images/main/top_1600.webp","bytes":64520,"width":1600},{"path":"images/main/top_400.jpg","bytes":18406,"width":400},{"path":"images/main/top_800.jpg","bytes":55135,"width":800},{"path":"images/main/top_1200.jpg","bytes":108442,"width":1200},{"path":"images/main/top_1600.jpg","bytes":172146,"width":1600}],"data":{"main":1471,"master":5632,"awards":2138,"gym":6045,"trainer":6246,"program":3851,"schedule":11731,"notice":1006,"zfn":1580}}' data-base="/koreanzombiemma/">// HTML을 읽는 동안 요청을 시작하고, Vue는 여기서 읽은 응답을 이어받는다.
+;(() => {
+  const { base, plan: encodedPlan } = document.currentScript.dataset
+  const plan = JSON.parse(encodedPlan)
+  const names = Object.keys(plan.data)
+  const requests = new Map()
+  const completed = new Set()
+  const failed = new Set()
+  const resourceUrl = (path) => new URL(base + path, location.origin).href
+  const weights = new Map(Object.entries(plan.data))
+  const assets = [...plan.modules, plan.header, plan.font].filter(Boolean)
+  const filesByUrl = new Map(assets.map((asset) => [resourceUrl(asset.path), asset.path]))
+  for (const asset of assets) weights.set(asset.path, asset.bytes)
+  const heroCandidates = new Map(plan.hero.map((asset) => [resourceUrl(asset.path), asset.bytes]))
+  const pixelWidth = innerWidth * devicePixelRatio
+  const heroSizes = plan.hero
+    .filter((asset) => asset.path.endsWith('.webp'))
+    .sort((a, b) => a.width - b.width)
+  const candidate = heroSizes.find((asset) => asset.width >= pixelWidth) ?? heroSizes.at(-1)
+  weights.set('hero', candidate.bytes)
+  // 진입 위치로 이동했을 때 보일 사진의 디코딩과 화면 준비도 완료 조건이다.
+  weights.set('first-view', 0)
+  let styleFailed = false
+  const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
+  const bilingual = (value) =>
+    isObject(value) && typeof value.ko === 'string' && typeof value.en === 'string'
+  const valid = {
+    main: (value) =>
+      [
+        'name',
+        'title',
+        'address',
+        'phone',
+        'email',
+        'koreanzombie',
+        'gymDesc',
+        'trainerDesc',
+        'programDesc',
+        'scheduleDesc',
+      ].every((key) => bilingual(value[key])),
+    master: (value) => Array.isArray(value.gallery),
+    gym: (value) => Array.isArray(value.gallery),
+    trainer: (value) => Array.isArray(value.gallery),
+    awards: (value) => Array.isArray(value.awards),
+    program: (value) => Array.isArray(value.program),
+    notice: (value) => Array.isArray(value.notice),
+    schedule: (value) => Array.isArray(value.span) && isObject(value.schedule),
+    zfn: (value) =>
+      typeof value.status === 'string' &&
+      (value.status !== 'scheduled' ||
+        (bilingual(value.title) &&
+          bilingual(value.venue) &&
+          typeof value.day === 'string' &&
+          Array.isArray(value.ticketLinks))),
+  }
+  const progress = () => {
+    let readyBytes = 0
+    let totalBytes = 0
+    for (const [key, weight] of weights) {
+      totalBytes += weight
+      if (completed.has(key)) readyBytes += weight
+    }
+    const fraction = Math.min(readyBytes / totalBytes, completed.size / weights.size)
+    return { completed: completed.size, total: weights.size, fraction }
+  }
+  const mark = (key) => {
+    if (completed.has(key)) return
+    completed.add(key)
+    window.dispatchEvent(new CustomEvent('kz:load-progress', { detail: progress() }))
+  }
+  const observe = (entry) => {
+    if (entry.responseStatus >= 400 || !entry.responseEnd) return
+    const path = filesByUrl.get(entry.name)
+    if (path) mark(path)
+    const size = heroCandidates.get(entry.name)
+    if (size && !completed.has('hero')) {
+      weights.set('hero', size)
+      mark('hero')
+    }
+  }
+  let observer
+  if (
+    typeof PerformanceObserver !== 'undefined' &&
+    PerformanceObserver.supportedEntryTypes.includes('resource')
+  ) {
+    observer = new PerformanceObserver((list) => list.getEntries().forEach(observe))
+    observer.observe({ type: 'resource', buffered: true })
+  }
+  window.addEventListener(
+    'error',
+    (event) => {
+      if (
+        event.target instanceof HTMLLinkElement &&
+        event.target.hasAttribute('data-entry-style')
+      ) {
+        styleFailed = true
+        document
+          .getElementById('site-loader')
+          ?.dispatchEvent(new CustomEvent('entrance:error', { detail: () => location.reload() }))
+      }
+    },
+    true,
+  )
+  const waitForStyles = async () => {
+    if (document.readyState !== 'complete') {
+      await new Promise((resolve) => window.addEventListener('load', resolve, { once: true }))
+    }
+    if (styleFailed) throw new Error('첫 화면 스타일을 읽지 못했습니다.')
+    for (const link of document.querySelectorAll('link[data-entry-style]')) {
+      if (!link.sheet) {
+        await new Promise((resolve, reject) => {
+          link.addEventListener('load', resolve, { once: true })
+          link.addEventListener('error', reject, { once: true })
+        })
+      }
+    }
+  }
+  const decode = async (image, key) => {
+    if (!image) throw new Error(key)
+    await image.decode()
+    mark(key)
+  }
+  const prepareShell = async () => {
+    await waitForStyles()
+    // Vue와 경로 컴포넌트가 마운트되고 스타일이 적용된 시점이다.
+    plan.modules.forEach((file) => mark(file.path))
+    await Promise.all([
+      decode(document.querySelector('.hero-photo img'), 'hero'),
+      decode(document.querySelector('.site-title img'), plan.header.path),
+      document.fonts.load('800 16px "Barlow Condensed"', 'MMA').then((faces) => {
+        if (!plan.font) return
+        if (!faces.length || faces.some((face) => face.status !== 'loaded')) {
+          throw new Error('첫 화면 글꼴을 읽지 못했습니다.')
+        }
+        mark(plan.font.path)
+      }),
+    ])
+  }
+  const read = async (name) => {
+    const response = await fetch(`${base}data/${name}.json`)
+    if (!response.ok) throw new Error(`${name}.json: HTTP ${response.status}`)
+    const data = await response.json()
+    if (!isObject(data) || !valid[name](data)) throw new Error(`${name}.json`)
+    mark(name)
+    return [name, data]
+  }
+  const start = (name) => {
+    const request = read(name)
+    requests.set(name, request)
+    // Vue가 시작되기 전에 실패한 요청도 이후의 재시도에 전달한다.
+    request.catch(() => failed.add(name))
+  }
+  window.kzSiteData = {
+    progress,
+    prepareShell,
+    finishView: () => {
+      mark('first-view')
+      observer?.disconnect()
+    },
+    readAll: async () => Object.fromEntries(await Promise.all(requests.values())),
+    retryFailed: () => {
+      const missing = [...failed]
+      failed.clear()
+      missing.forEach(start)
+    },
+  }
+  names.forEach(start)
+})()
+</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Enjoy MMA with Korean Zombie" />
+    <meta property="og:url" content="https://work.serasome.com/koreanzombiemma" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Korean Zombie MMA" />
+    <meta property="og:description" content="Korean Zombie MMA WebSite" />
+    <meta property="og:image" content="https://work.serasome.com/koreanzombiemma/images/og.jpg" />
+    <meta property="og:image:width" content="800" />
+    <meta property="og:image:height" content="400" />
+    <title>Korean Zombie MMA</title>
+    <link rel="icon" href="/koreanzombiemma/favicon.ico" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/koreanzombiemma/images/icon/apple-touch-icon.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="/koreanzombiemma/images/icon/favicon-32x32.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href="/koreanzombiemma/images/icon/favicon-16x16.png"
+    />
+    <link rel="manifest" href="/koreanzombiemma/images/icon/site.webmanifest" />
+
+    <link
+      rel="preload"
+      as="font"
+      href="/koreanzombiemma/assets/barlow-condensed-latin-800-normal-BKzMuPgK.woff2"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      fetchpriority="high"
+      imagesrcset="/koreanzombiemma/images/main/top_400.webp 400w, /koreanzombiemma/images/main/top_800.webp 800w, /koreanzombiemma/images/main/top_1200.webp 1200w, /koreanzombiemma/images/main/top_1600.webp 1600w"
+      imagesizes="(min-width: 64rem) 64vw, 100vw"
+    />
+    <style>body {
+  margin: 0;
+}
+
+/* 본문 스타일을 받기 전 큰 원본 사진이 모바일 레이아웃 뷰포트를 넓히지 않게 한다. */
+#site-loader[open]:not([data-phase='replay'], [data-phase='leaving']) ~ #app {
+  width: 100%;
+  overflow-x: clip;
+  visibility: hidden;
+}
+
+#site-loader {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: #000014;
+  color: #fff;
+  font:
+    0.85rem/1.5 system-ui,
+    sans-serif;
+}
+
+#site-loader[open] {
+  display: grid;
+  place-items: center;
+}
+
+#site-loader::backdrop {
+  background: transparent;
+}
+
+.entrance-lockup {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.entrance-art {
+  position: relative;
+  display: grid;
+  width: clamp(9rem, min(40vw, 34vh), 15rem);
+  aspect-ratio: 1;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+}
+
+.entrance-art > div {
+  grid-area: 1 / 1;
+}
+
+.entrance-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.entrance-taegeuk {
+  width: 100%;
+}
+
+.entrance-face {
+  width: 78%;
+}
+
+.entrance-meter,
+#site-loader-label,
+.entrance-action {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.entrance-symbol {
+  font:
+    300 2rem/1 system-ui,
+    sans-serif;
+}
+.entrance-control {
+  position: absolute;
+  right: max(1.5rem, env(safe-area-inset-right));
+  bottom: max(1.5rem, env(safe-area-inset-bottom));
+  display: flex;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 0.65rem;
+  align-items: center;
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.entrance-control:focus-visible {
+  outline: 2px solid #00d2ab;
+  outline-offset: 4px;
+}
+
+#site-loader [hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #site-loader[data-phase='leaving'] {
+    opacity: 0;
+    transition: opacity 160ms ease-out;
+  }
+}
+</style>
+    <script type="module" crossorigin src="/koreanzombiemma/assets/index-z43Fznjs.js"></script>
+    <link rel="preload" as="style" data-entry-style onload="this.onload=null;this.rel='stylesheet'" crossorigin href="/koreanzombiemma/assets/index-olx4My9m.css"><noscript><link rel="stylesheet" crossorigin href="/koreanzombiemma/assets/index-olx4My9m.css"></noscript>
+  </head>
+  <body>
+    <dialog
+      id="site-loader"
+      aria-label="Korean Zombie MMA"
+      data-phase="boot"
+      data-total="17"
+      data-labels="{&quot;ko&quot;:{&quot;opening&quot;:&quot;사이트를 여는 중입니다.&quot;,&quot;progress&quot;:&quot;콘텐츠 로딩 진행률&quot;,&quot;failed&quot;:&quot;정보를 불러오지 못했습니다.&quot;,&quot;retry&quot;:&quot;다시 시도&quot;,&quot;replay&quot;:&quot;오프닝 다시 보기&quot;,&quot;close&quot;:&quot;닫기&quot;},&quot;en&quot;:{&quot;opening&quot;:&quot;Opening the gym.&quot;,&quot;progress&quot;:&quot;Content loading progress&quot;,&quot;failed&quot;:&quot;The gym information could not be loaded.&quot;,&quot;retry&quot;:&quot;Try again&quot;,&quot;replay&quot;:&quot;Replay the intro&quot;,&quot;close&quot;:&quot;Close&quot;}}"
+    >
+      <div class="entrance-lockup">
+        <div class="entrance-art">
+          <div class="entrance-taegeuk" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" x="0" y="0" width="100%" viewBox="0 0 900 900" id="svg1353">
+  <defs id="defs1357" />
+  <g transform="rotate(30,450,450)" display="inline" id="g1351">
+    <circle cx="450" cy="450" r="50%" fill="#31ccd5" id="circle1343" style="fill:#0089cd;fill-opacity:1" />
+    <path d="M 0 450           A 450 450 0 0 1 900 450           L 0 450           Z" fill="#dd4d49" id="path1345" style="fill:#f04e4c;fill-opacity:1" />
+    <circle cx="225" cy="450" r="25%" fill="#dd4d49" id="circle1347" style="fill:#f04e4c;fill-opacity:1" />
+    <circle cx="675" cy="450" r="25%" fill="#31ccd5" id="circle1349" style="fill:#0089cd;fill-opacity:1" />
+  </g>
+</svg>
+</div>
+          <div class="entrance-face" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" id="svg2" width="140" viewBox="0 0 360.52662 310.68027">
+  <defs id="defs6">
+    <clipPath clipPathUnits="userSpaceOnUse" id="clipPath86">
+      <path d="M 0,600 H 600 V 0 H 0 Z" id="path84" />
+    </clipPath>
+  </defs>
+  <g id="g10" transform="matrix(1.3333333,0,0,-1.3333333,-219.82082,690.06376)">
+    <g id="g80" transform="rotate(-10,282.94207,398.05914)">
+      <g id="g82" clip-path="url(#clipPath86)">
+        <g id="g88" transform="translate(228.5859,430.0918)" style="display:inline">
+          <path d="m 0,0 0.221,39.093 c 0,0 0.08,14.216 2.456,15.387 2.376,1.171 3.978,5.111 3.978,5.111 0,0 0.475,14.214 9.977,18.504 9.502,4.29 32.454,12.848 56.936,12.709 24.484,-0.138 52.455,-11.748 68.17,-26.054 l 2.23,-7.252 -2.313,-7.358 c 0,0 4.732,-1.212 4.703,-6.345 -0.029,-5.133 -0.244,-43.042 -0.244,-43.042 0,0 15.758,-6.802 15.642,-27.336 -0.116,-20.534 -17.936,-29.121 -17.936,-29.121 l -4.74,-0.368 c 0,0 -9.032,-60.762 -65.894,-60.441 -56.863,0.322 -65.729,56.069 -65.729,56.069 0,0 -24.858,3.547 -22.171,33.592 0,0 0.877,24.166 14.714,26.852" style="fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none" id="path90" />
+        </g>
+        <g id="g92-9" transform="translate(241.94711,418.56447)" style="display:inline" fill="white">
+          <path d="m 0,0 c 0,0 -6.706,1.223 -10.666,-0.729 -3.96,-1.953 -6.739,-10.625 -6.816,-18.127 -0.219,-21.257 20.032,-19.068 20.032,-19.068 0,0 5.226,-33.568 23.038,-45.938 16.816,-11.679 39.339,-9.24 39.339,-9.24 0,0 4.065,3.071 4.098,8.994 0.034,5.923 0.065,11.452 0.065,11.452 0,0 1.217,1.391 3.737,1.747 2.379,0.336 15.059,5.098 15.092,11.021 0.035,5.924 6.369,8.775 9.507,5.203 3.14,-3.571 6.898,-2.375 10.477,1.949 3.578,4.323 -0.353,7.505 4.002,9.454 l 4.354,1.95 c 0,0 0.82,5.129 2.794,5.118 1.974,-0.011 3.948,-0.022 3.948,-0.022 0,0 10.217,-0.14 12.738,17.697 1.049,7.43 -3.467,15.421 -6.613,17.808 -3.146,2.387 -9.868,0.846 -9.868,0.846 l 0.291,51.334 c 0,0 -0.465,5.202 -5.095,6.742 -2.371,0.788 -14.216,0.081 -18.171,-1.082 -3.956,-1.162 -18.616,-9.766 -35.991,-9.668 -17.375,0.098 -49.03,6.201 -49.03,6.201 l -5.825,0.033 c 0,0 -5.142,-1.551 -5.562,-5.892 C -0.544,43.441 0,0 0,0" fill="#00D2AB" />
+        </g>
+        <g id="g96" transform="translate(312.9951,412.8315)" style="display:inline">
+          <path d="m 0,0 c 0,0 -3.714,-2.052 -3.888,-6.642 -0.174,-4.59 -1.244,-10.507 2.877,-14.973 4.121,-4.466 8.729,-7.843 18.887,-9.03 25.861,-3.021 29.031,24.308 28.905,28.307 -0.125,3.999 -8.245,8.339 -8.245,8.339 z" style="fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none" id="path98" />
+        </g>
+        <g id="g100" transform="translate(253.7881,417.6089)">
+          <path d="m 0,0 c 0,0 -4.722,2.988 -7.42,-2.92 -2.7,-5.908 -1.177,-14.522 4.029,-20.54 6.18,-7.144 13.714,-10.296 22.002,-11.231 8.287,-0.935 17.724,2.032 21.804,6.326 4.618,4.861 1.259,13.173 1.259,13.173 0,0 -4.102,7.871 -8.255,6.71 C 29.267,-9.643 17.716,-9.578 17.716,-9.578 L 5.001,-5.952 0,0" style="fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none" id="path102" />
+        </g>
+        <g id="g104" transform="translate(253.2471,400.5)">
+          <path d="m 0,0 c 0,0 -9.834,15.391 0.541,17.109 0,0 19.497,-8.996 30.755,-8.171 5.326,0.39 7.98,-3.006 7.371,-5.965 C 38.058,0.015 36.436,-10.368 17.717,-9.43 4.393,-8.762 0,0 0,0" style="fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none" id="path106" />
+        </g>
+        <g id="g108" transform="translate(312.9951,412.8315)">
+          <path d="M 0,0 C 0,0 -2.679,-2.354 -2.699,-5.908 -2.719,-9.462 1.934,-22.68 17.051,-24.026 34.295,-25.562 42.312,-7.134 42.066,1.753 42.812,2.443 33.74,13.598 21.389,11.429 9.59,9.358 0,0 0,0" style="fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none" id="path110" />
+        </g>
+        <g id="g112" transform="translate(299.7559,376.0825)">
+          <path d="m 0,0 c -0.012,-2.018 -1.656,-3.644 -3.673,-3.632 -2.018,0.011 -3.644,1.656 -3.632,3.673 0.011,2.018 1.656,3.644 3.673,3.632 C -1.615,3.662 0.011,2.017 0,0" style="fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none" id="path114" />
+        </g>
+        <g id="g116" transform="translate(311.9463,376.0137)" style="display:inline">
+          <path d="m 0,0 c -0.012,-2.018 -1.656,-3.644 -3.674,-3.632 -2.017,0.011 -3.643,1.656 -3.632,3.673 0.012,2.018 1.657,3.644 3.673,3.632 C -1.615,3.662 0.011,2.017 0,0" style="fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none" id="path118" />
+        </g>
+        <g id="g120" transform="translate(358.5596,378.5801)">
+          <path d="m 0,0 c 0,0 -8.012,-2.621 -8.909,-4.244 -0.898,-1.624 -0.924,-6.214 -0.924,-6.214 0,0 0.578,-2.521 -1.204,-3.4 -1.781,-0.878 -2.964,-0.427 -5.47,1.66 -2.505,2.088 -7.651,8.633 -10.027,7.461 -2.376,-1.171 -2.679,-2.354 -2.696,-5.464 -0.018,-3.11 -0.054,-9.543 -0.054,-9.543 0,0 -1.069,-5.555 -7.896,-8.182 -6.826,-2.627 -8.606,-3.209 -8.606,-3.209 0,0 -2.668,-0.429 -2.694,-5.02 l 4.122,-4.318 c 0,0 22.222,1.652 35.32,13.424 0,0 -2.038,3.406 0.809,12.287 C -6.97,-10.838 -2.141,-11.983 0,0" style="fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none" id="path122" />
+        </g>
+        <g id="g124" transform="translate(325.3018,337.0903)">
+          <path d="m 0,0 c 0,0 0.905,3.022 1.364,5.537 0.458,2.515 -0.257,7.036 -0.257,7.036 l 0.608,2.522 c 0,0 0.885,-0.597 1.47,-1.933 C 3.77,11.825 4.18,5.9 4.18,5.9 L 3.557,0.424 Z" style="fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none" id="path126" />
+        </g>
+        <g id="g128" transform="translate(339.1094,343.3799)" style="display:inline">
+          <path d="M 0,0 -0.098,8.886 1.378,7.989 1.813,6.357 2.678,2.206 Z" style="fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none" id="path130" />
+        </g>
+        <g id="g132" transform="translate(240.4131,403.1147)">
+          <path d="m 0,0 1.662,-11.224 c 0,0 -5.164,2.042 -6.578,6.363 C -6.329,-0.54 -1.72,0.872 0,0" style="fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none" id="path134" />
+        </g>
+        <g id="g136" transform="translate(363.4893,404.4312)">
+          <path d="m 0,0 -1.5,-10.918 c 0,0 5.181,0.833 6.069,5.429 C 5.458,-0.894 2.305,0.849 0,0" style="fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none" id="path138" />
+        </g>
+        <g id="g140" transform="translate(247.7769,495.3306)">
+          <path d="m 0,0 c 0,0 3.956,7.801 15.97,10.863 12.014,3.061 23.23,3.519 23.23,3.519 0,0 -27.182,-10.538 -32.689,-15.984 C 1.003,-7.047 -1.837,-2.076 0,0" style="fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none" id="path142" />
+        </g>
+        <g id="g144" transform="translate(257.1353,491.9692)">
+          <path d="m 0,0 c 0,0 1.059,2.569 4.267,3.582 3.208,1.012 6.203,1.167 6.203,1.167 0,0 -7.261,-3.479 -8.733,-5.274 C 0.265,-2.319 -0.491,-0.684 0,0" style="fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none" id="path146" />
+        </g>
+        <g id="g148" transform="translate(270.2061,436.7979)" style="display:inline">
+          <path d="m 0,0 c 0,0 11.111,-0.546 19.317,-2.042 8.207,-1.497 17.385,-2.032 22.708,-0.612 5.325,1.42 16.944,5.219 20.809,5.197 0,0 -6.517,1.246 -13.29,-0.166 C 42.771,0.966 35.517,-0.201 30.443,0.069 25.372,0.339 9.447,4.295 0,0" style="fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none" id="path150" />
+        </g>
+        <g id="g152" transform="translate(284.5127,445.8979)" style="display:inline">
+          <path d="m 0,0 c 0,0 7.248,-0.041 13.283,-1.042 6.034,-1 8.694,-0.773 12.567,0.413 0,0 -10.382,1.508 -13.76,2.252 C 8.711,2.367 2.427,1.919 0,0" style="fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none" id="path154" />
+        </g>
+        <g id="g156" transform="translate(186.0356,353.4878)" style="display:inline">
+          <path d="m 0,0 -2.199,9.999 -8.295,14.222 15.543,14.086 22.179,-8.823 10.173,-23.897 10.016,5.098 14.472,-4.27 5.096,-10.338 3.515,-5.174 8.949,-10.118 -0.504,-3.621 12.361,-9.896 14.798,-3.627 5.424,-9.373 L 97.903,-62.408 80.136,-71.005 64.328,-75.104 54,-78.267 23.414,-75.194 c 0,0 -19.159,1.007 -26.967,16.582 -7.168,14.296 0.162,28.671 0.162,28.671 l -1.187,18.047 z" style="fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none" id="path158" />
+        </g>
+        <g id="g160" transform="translate(189.5771,369.7363)" style="display:inline">
+          <path d="m 0,0 c 0,0 -3.347,6.301 0.531,8.453 3.878,2.153 5.322,1.178 5.322,1.178 l 11.805,-6.107 4.01,-17.177 7.924,-8.743 -8.975,-6.231 5.799,-0.033 17.213,10.534 3.394,1.913 7.726,-1.01 4.791,-7.276 -2.198,-4.094 -17.708,-12.464 2.886,-2.433 17.223,12.225 0.99,4.102 4.341,-1.474 3.104,-6.541 -1.233,-4.343 -18.214,-16.326 2.167,-1.462 17.48,14.881 2.622,-6.297 -0.996,-5.31 -15.059,-13.928 -2.2,-4.578 10.917,7.911 8.941,0.192 8.709,1.883 7.754,4.063 6.036,-0.758 1.91,-4.119 -9.47,-8.402 -14.048,-5.961 -17.172,-3.044 -4.361,-2.15 -31.405,0.903 c 0,0 -14.729,1.533 -19.739,12.917 -5.009,11.384 2.299,21.974 2.299,21.974 l 1.241,5.791 -1.862,12.575 4.427,13.746 -1.645,8.225 z" style="fill:#05d3ad;fill-opacity:1;fill-rule:nonzero;stroke:none" id="path162" />
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>
+</div>
+        </div>
+        <div
+          class="entrance-meter"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <span class="entrance-count">0 / 17</span>
+        </div>
+        <span id="site-loader-label" role="status" aria-live="polite"></span>
+      </div>
+      <button type="button" class="entrance-control" hidden>
+        <span class="entrance-action"></span>
+        <span class="entrance-symbol" aria-hidden="true"></span>
+      </button>
+    </dialog>
+    <script>// 앱 진입 모듈을 받기 전부터 원본 SVG와 오류 처리를 제공한다.
+;(() => {
+  const first = document.querySelector('#site-loader')
+  if (!first || typeof first.showModal !== 'function') return
+
+  const template = first.cloneNode(true)
+  const labels = JSON.parse(first.dataset.labels)
+
+  const installPaint = (face, signal) => {
+    const element = (name) => document.createElementNS(face.namespaceURI, name)
+    const original = face.querySelector(':scope > g')
+    const silhouette = element('use')
+    silhouette.setAttribute('href', `#${original.id}`)
+    silhouette.classList.add('entrance-silhouette')
+    // WebKit은 SVG 요소에 CSS filter 함수를 적용하지 않으므로, 원본 투명도를 지킨 채
+    // 색만 검정으로 바꾸는 SVG 필터로 실루엣을 만든다.
+    const inkFilter = element('filter')
+    inkFilter.id = 'entrance-ink'
+    const toBlack = element('feColorMatrix')
+    toBlack.setAttribute('type', 'matrix')
+    toBlack.setAttribute('values', '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0')
+    inkFilter.append(toBlack)
+    face.querySelector('defs').append(inkFilter)
+    silhouette.setAttribute('filter', 'url(#entrance-ink)')
+    const paint = element('g')
+    paint.classList.add('entrance-paint')
+    original.replaceWith(silhouette, paint)
+    paint.append(original)
+
+    // 검정 실루엣을 제외한 채색 범위를 원본 회전과 Y축 반전 바깥에서 측정한다.
+    const ink = original.querySelectorAll('path[style*="fill:#000000"]')
+    ink.forEach((path) => (path.style.display = 'none'))
+    const bounds = paint.getBBox()
+    ink.forEach((path) => path.style.removeProperty('display'))
+
+    const clip = element('clipPath')
+    clip.id = 'entrance-waterline'
+    clip.setAttribute(
+      'transform',
+      `translate(${bounds.x} ${bounds.y}) scale(${bounds.width} ${bounds.height})`,
+    )
+    const surface = element('path')
+    clip.append(surface)
+    face.querySelector('defs').append(clip)
+    paint.setAttribute('clip-path', 'url(#entrance-waterline)')
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0
+    let shown = 0
+    let goal = 0
+    let previous = 0
+    let finished
+    let resolveFinished
+
+    const stop = () => {
+      cancelAnimationFrame(frame)
+      resolveFinished?.()
+      finished = undefined
+      resolveFinished = undefined
+    }
+    signal.addEventListener('abort', stop, { once: true })
+
+    const draw = (fraction, bend) => {
+      shown = fraction
+      const level = 1 - fraction
+      surface.setAttribute(
+        'd',
+        `M0 ${level} Q0.25 ${level + bend} 0.5 ${level} T1 ${level} V1 H0 Z`,
+      )
+      paint.style.clipPath = fraction === 1 ? 'none' : ''
+      silhouette.style.visibility = fraction === 1 ? 'hidden' : 'visible'
+    }
+    draw(0, 0)
+
+    const advance = () => {
+      const now = performance.now()
+      const step = Math.min(80, Math.max(1, now - previous)) / 900
+      previous = now
+      const remaining = goal - shown
+      if (reduced.matches || Math.abs(remaining) <= step) {
+        draw(goal, 0)
+        stop()
+        return
+      }
+      const next = shown + Math.sign(remaining) * step
+      const amplitude = Math.min(0.05, next, 1 - next, Math.abs(goal - next))
+      draw(next, amplitude * Math.sin(now / 85))
+      frame = requestAnimationFrame(advance)
+    }
+
+    return (target) => {
+      goal = target
+      if (reduced.matches || goal === shown) {
+        draw(goal, 0)
+        stop()
+        return
+      }
+      if (!finished) {
+        previous = performance.now()
+        finished = new Promise((resolve) => {
+          resolveFinished = resolve
+        })
+        frame = requestAnimationFrame(advance)
+      }
+      return finished
+    }
+  }
+  const openEntrance = (dialog, opener) => {
+    const savedLocale = document.cookie.match(/(?:^|;\s*)kz\.lang=(ko|en)(?:;|$)/)?.[1]
+    dialog.lang = savedLocale ?? (navigator.language.toLowerCase().startsWith('en') ? 'en' : 'ko')
+    const copy = labels[dialog.lang]
+    const face = dialog.querySelector('.entrance-face svg')
+    const count = dialog.querySelector('.entrance-count')
+    const meter = dialog.querySelector('.entrance-meter')
+    const status = dialog.querySelector('#site-loader-label')
+    const button = dialog.querySelector('.entrance-control')
+    const listeners = new AbortController()
+    const options = { signal: listeners.signal }
+    let retry
+    let finishTimer
+    let painted
+
+    if (opener) dialog.dataset.phase = 'replay'
+    dialog.showModal()
+    const renderPaint = installPaint(face, listeners.signal)
+
+    const close = () => {
+      listeners.abort()
+      clearTimeout(finishTimer)
+      dialog.close()
+      dialog.remove()
+      if (opener?.isConnected) opener.focus({ preventScroll: true })
+    }
+    const leave = () => {
+      if (listeners.signal.aborted || dialog.dataset.phase === 'failed') return
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return close()
+      dialog.dataset.phase = 'leaving'
+      finishTimer = setTimeout(close, 160)
+    }
+    const showFill = (completed, total, fraction = completed / total) => {
+      const value = fraction === 1 ? 100 : Math.min(99.9, Math.round(fraction * 1000) / 10)
+      painted = renderPaint(fraction)
+      meter.setAttribute('aria-valuenow', String(value))
+      meter.setAttribute('aria-valuetext', `${value}% (${completed} / ${total})`)
+      count.textContent = `${completed} / ${total}`
+    }
+    dialog.addEventListener(
+      'cancel',
+      (event) => {
+        event.preventDefault()
+        if (opener) close()
+      },
+      options,
+    )
+
+    if (opener) {
+      status.textContent = copy.replay
+      meter.hidden = true
+      button.hidden = false
+      button.querySelector('.entrance-symbol').textContent = '×'
+      button.querySelector('.entrance-action').textContent = copy.close
+      button.addEventListener('click', close, options)
+      button.focus({ preventScroll: true })
+      finishTimer = setTimeout(async () => {
+        await renderPaint(1)
+        if (!listeners.signal.aborted) finishTimer = setTimeout(leave, 360)
+      }, 160)
+    } else {
+      meter.setAttribute('aria-label', copy.progress)
+      status.textContent = copy.opening
+      const failed = (again) => {
+        clearTimeout(finishTimer)
+        retry = again
+        dialog.dataset.phase = 'failed'
+        status.textContent = copy.failed
+        button.querySelector('.entrance-symbol').textContent = '↻'
+        button.querySelector('.entrance-action').textContent = copy.retry
+        button.hidden = false
+        button.focus({ preventScroll: true })
+      }
+      button.addEventListener(
+        'click',
+        () => {
+          button.hidden = true
+          status.textContent = copy.opening
+          dialog.dataset.phase = 'content'
+          retry()
+        },
+        options,
+      )
+      window.addEventListener(
+        'kz:load-progress',
+        ({ detail: { completed, total, fraction } }) => {
+          showFill(completed, total, fraction)
+        },
+        options,
+      )
+      const initial = window.kzSiteData?.progress() ?? {
+        completed: 0,
+        total: Number(dialog.dataset.total),
+      }
+      showFill(initial.completed, initial.total, initial.fraction)
+      window.addEventListener(
+        'error',
+        (event) => {
+          if (event.target instanceof HTMLScriptElement && event.target.type === 'module') {
+            failed(() => location.reload())
+          }
+        },
+        { ...options, capture: true },
+      )
+      dialog.addEventListener(
+        'entrance:content',
+        ({ detail }) => {
+          if (dialog.dataset.phase !== 'boot') return
+          dialog.dataset.phase = 'content'
+          status.textContent = detail
+        },
+        options,
+      )
+      dialog.addEventListener('entrance:error', ({ detail }) => failed(detail), options)
+      dialog.addEventListener(
+        'entrance:ready',
+        async () => {
+          await painted
+          if (listeners.signal.aborted || dialog.dataset.phase === 'failed') return
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) return close()
+          // 최종 채색이 한 프레임 그려진 뒤 화면을 연다.
+          requestAnimationFrame(leave)
+        },
+        options,
+      )
+    }
+  }
+
+  document.addEventListener('entrance:replay', ({ detail: opener }) => {
+    if (document.getElementById('site-loader')) return
+    const dialog = template.cloneNode(true)
+    document.body.prepend(dialog)
+    openEntrance(dialog, opener)
+  })
+  openEntrance(first)
+})()
+</script>
+    <div id="app">
+      <header class="site-header">
+        <div class="header-inner">
+          <a class="site-title" href="/koreanzombiemma/">
+            <img src="/koreanzombiemma/images/main/logosss.png" width="50" height="57" alt="" />
+            <span lang="en">Korean Zombie MMA</span>
+          </a>
+          <a class="call-action header-call" href="tel:+8225569924" aria-label="입관 상담 02-556-9924"
+            >02-556-9924</a
+          >
+        </div>
+      </header>
+      <main id="site-main">
+        <section id="koreanzombie" class="brand-hero">
+          <picture class="hero-photo">
+            <source
+              type="image/webp"
+              srcset="/koreanzombiemma/images/main/top_400.webp 400w, /koreanzombiemma/images/main/top_800.webp 800w, /koreanzombiemma/images/main/top_1200.webp 1200w, /koreanzombiemma/images/main/top_1600.webp 1600w"
+              sizes="(min-width: 64rem) 64vw, 100vw"
+            />
+            <img
+              src="/koreanzombiemma/images/main/top_800.jpg"
+              srcset="/koreanzombiemma/images/main/top_400.jpg 400w, /koreanzombiemma/images/main/top_800.jpg 800w, /koreanzombiemma/images/main/top_1200.jpg 1200w, /koreanzombiemma/images/main/top_1600.jpg 1600w"
+              sizes="(min-width: 64rem) 64vw, 100vw"
+              width="1600"
+              height="1123"
+              alt="경기장에서 위를 올려다보는 정찬성"
+              fetchpriority="high"
+            />
+          </picture>
+          <div class="hero-inner">
+            <div class="hero-copy">
+              <h1 class="hero-eyebrow">코리안좀비 MMA · 서울 강남 역삼</h1>
+              <figure class="hero-voice">
+                <blockquote>힘든 걸 즐길 수 있는 체육관을 만들겠습니다</blockquote>
+                <figcaption>정찬성 · 관장</figcaption>
+              </figure>
+              <div class="hero-actions">
+                <a href="tel:+8225569924" class="call-action">입관 상담 <span>02-556-9924</span></a>
+                <a href="/koreanzombiemma/schedule" class="ghost-action">시간표 보기</a>
+              </div>
+              <dl class="hero-stats">
+                <div>
+                  <dt>프로 전적(승-패-무)</dt>
+                  <dd>17-7-0</dd>
+                </div>
+                <div>
+                  <dt>UFC 역대 최단 KO승(2011)</dt>
+                  <dd>7초</dd>
+                </div>
+                <div>
+                  <dt>UFC 페더급 랭킹</dt>
+                  <dd>3위</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+          <div class="award-strip"></div>
+        </section>
+        <noscript
+          ><address class="offline-contact">
+            서울시 강남구 역삼로 123 한양빌딩 지하1층 · <a href="tel:+8225569924">02-556-9924</a>
+          </address></noscript
+        >
+      </main>
+    </div>
+
+  </body>
+</html>
