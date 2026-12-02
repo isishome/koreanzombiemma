@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/vue-query'
 import { bannerSrcset, siteContentQuery } from './content'
 import { assetUrl } from './shared'
 import { useContactLink } from './contact'
+import { useUpcomingEvent } from './event'
 import gymSnapshot from '../public/data/main.json'
 import ClassSchedule from './components/ClassSchedule.vue'
 import EventMedia from './components/EventMedia.vue'
@@ -18,6 +19,7 @@ import SiteNotices from './components/SiteNotices.vue'
 const emit = defineEmits<{ ready: []; loadError: []; retry: [] }>()
 const { t, locale } = useI18n()
 const { data, isError } = useQuery(siteContentQuery)
+const { upcoming } = useUpcomingEvent()
 const { href: contactHref } = useContactLink(computed(() => data.value?.main ?? gymSnapshot))
 
 const language = computed(() => (locale.value === 'ko' ? 'ko' : 'en'))
@@ -43,15 +45,6 @@ const trainingSizes = computed(() =>
 const gymPhotoWebp = [800, 1200]
   .map((width) => `${assetUrl(`images/editorial/tour-overview-${width}.webp`)} ${width}w`)
   .join(', ')
-
-const now = ref(Date.now())
-// 경기일이 서울 현지에서 끝나는 순간 예매와 홈 상단 홍보를 함께 종료한다.
-const eventEnd = computed(() => {
-  const event = data.value?.event
-  if (event?.status !== 'scheduled') return 0
-  return Date.parse(`${event.day}T00:00:00+09:00`) + 86400000
-})
-const upcoming = computed(() => (now.value < eventEnd.value ? data.value?.event : undefined))
 
 const trainingSources = (prefix: string, format: string) =>
   [400, 800].map((width) => `${assetUrl(`${prefix}${width}.${format}`)} ${width}w`).join(', ')
@@ -79,20 +72,6 @@ const toggleVideo = () => {
 }
 
 watch(
-  eventEnd,
-  (end, _previous, onCleanup) => {
-    let timer: number | undefined
-    const refresh = () => {
-      now.value = Date.now()
-      const remaining = end - now.value
-      if (remaining > 0) timer = window.setTimeout(refresh, Math.min(remaining, 86400000))
-    }
-    refresh()
-    onCleanup(() => window.clearTimeout(timer))
-  },
-  { immediate: true },
-)
-watch(
   data,
   async (value, previous) => {
     if (!value || previous) return
@@ -117,7 +96,6 @@ onBeforeUnmount(() => compactQuery.removeEventListener('change', followScreen))
 
 <template>
   <div v-if="data" class="site-content">
-    <EventMedia v-if="upcoming" :event="upcoming" />
     <section id="program" class="editorial-section">
       <div class="training-spread" :style="{ '--program-count': data.programs.length }">
         <div class="program-heading">
@@ -268,7 +246,7 @@ onBeforeUnmount(() => compactQuery.removeEventListener('change', followScreen))
       </div>
       <SiteGallery :images="data.master" :title="data.main.koreanzombie[language]" />
     </section>
-    <EventMedia v-if="!upcoming" />
+    <EventMedia :event="upcoming" />
     <MediaChannel />
     <section id="contact" class="editorial-section">
       <div class="section-heading">

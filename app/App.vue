@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { Menu, X } from '@lucide/vue'
 import { useQuery } from '@tanstack/vue-query'
 import BrandHero from './BrandHero.vue'
+import EventBanner from './components/EventBanner.vue'
 import { siteContentQuery } from './content'
 import gymSnapshot from '../public/data/main.json'
 import creditLogo from './assets/seras.svg'
@@ -14,12 +15,14 @@ import { onContentReady, sectionForRoute, sections } from './router'
 import { prepareFirstView } from './first-view'
 import { assetUrl, setCookie } from './shared'
 import { useContactLink } from './contact'
+import { useUpcomingEvent } from './event'
 import type { SiteLocale } from './i18n'
 
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
 const { data, refetch } = useQuery(siteContentQuery)
+const { upcoming, endsAt } = useUpcomingEvent()
 const { href: contactHref, label: contactLabel } = useContactLink(
   computed(() => data.value?.main ?? gymSnapshot),
 )
@@ -27,17 +30,16 @@ const { href: contactHref, label: contactLabel } = useContactLink(
 const menuOpen = ref(false)
 const retryUrl = ref('')
 const drawer = ref<HTMLDialogElement>()
-const mainLinks = ['gym', 'program', 'trainer', 'zfn'] as const
+// 넓은 화면의 상단 메뉴는 폭이 좁아 수강 판단에 필요한 구간과 대회만 보여 준다.
+const mainLinks = ['program', 'schedule', 'trainer', 'gym', 'zfn'] as const
 const languages: SiteLocale[] = ['ko', 'en']
 const currentSection = ref('')
-const labelledSections = ['zfn', 'program', 'schedule', 'trainer', 'gym', 'media', 'contact']
 let sectionObserver: IntersectionObserver | undefined
 const gym = computed(() => data.value?.main ?? gymSnapshot)
 // 모바일 헤더에 지금 보고 있는 구간 이름을 보여 준다.
 const sectionLabel = computed(() => {
-  const id = currentSection.value
-  if (id === 'legacy') return gym.value.koreanzombie[locale.value === 'ko' ? 'ko' : 'en']
-  return labelledSections.includes(id) ? t(id) : ''
+  const section = sections.find((item) => item === currentSection.value)
+  return section ? t(section) : ''
 })
 const socialLinks = [
   { name: 'youtube', url: 'https://www.youtube.com/channel/UCc7o0OkR2BDFN4TCgPChjEw' },
@@ -120,6 +122,7 @@ onBeforeUnmount(() => {
 
 <template>
   <a class="skip-link" href="#site-main">{{ t('nav.skip') }}</a>
+  <EventBanner v-if="upcoming" :key="upcoming.day" :event="upcoming" :ends-at="endsAt" />
   <header class="site-header">
     <div class="header-inner">
       <RouterLink :to="{ name: 'main' }" class="site-title" :aria-label="t('brand.title')">

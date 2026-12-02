@@ -90,6 +90,48 @@ test('7일 공지 숨기기와 늘 보이는 수상 이력', async ({ page, cont
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
+test('상단 메뉴와 드로어 메뉴가 본문 구간과 같은 순서를 따른다', async ({ page, isMobile }) => {
+  await page.goto('./')
+  await expect(page.locator('#site-loader')).toBeHidden()
+  const order = await page
+    .locator('.site-content > section')
+    .evaluateAll((sections) => sections.map((section) => section.id))
+  expect(order).toEqual([
+    'program',
+    'schedule',
+    'trainer',
+    'gym',
+    'legacy',
+    'zfn',
+    'media',
+    'contact',
+  ])
+  if (!isMobile) {
+    const header = page.locator('.desktop-nav').getByRole('link')
+    const names = await header.evaluateAll((links) =>
+      links.map((link) => link.textContent.trim() || link.querySelector('img')?.alt),
+    )
+    expect(names).toEqual(['프로그램', '일정표', '트레이너', '체육관', 'ZFN 대회 안내'])
+  }
+  await page.getByRole('button', { name: '메뉴', exact: true }).click()
+  const drawer = await page
+    .getByRole('dialog')
+    .locator('nav a')
+    .evaluateAll((links) =>
+      links.map((link) => link.textContent.trim() || link.querySelector('img')?.alt),
+    )
+  expect(drawer).toEqual([
+    '프로그램',
+    '일정표',
+    '트레이너',
+    '체육관',
+    '코리안 좀비',
+    'ZFN 대회 안내',
+    '미디어',
+    '오시는길',
+  ])
+})
+
 test('프로그램 화면의 접근성 기본 검사', async ({ page }) => {
   await page.goto('program')
   await expect(page.locator('#program h2')).toBeInViewport()

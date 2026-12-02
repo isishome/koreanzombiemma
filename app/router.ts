@@ -5,11 +5,14 @@ import {
   type Router,
 } from 'vue-router'
 
+// 메뉴와 본문이 함께 따르는 순서: 무엇을 배우고 언제 하며 누가 가르치는지, 어떤 곳이고 왜 믿을 만한지,
+// 그다음 대회·영상 소식과 오시는길 순이다.
 export const sections = [
-  'gym',
   'program',
-  'trainer',
   'schedule',
+  'trainer',
+  'gym',
+  'legacy',
   'zfn',
   'media',
   'contact',

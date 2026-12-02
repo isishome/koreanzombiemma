@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.route(/^https:\/\//, (route) => route.fulfill({ body: '', status: 200 }))
 })
 
-test('홍보 기간에는 히어로 다음에 공식 포스터를 표시하고 예매처와 대진표로 연결한다', async ({
+test('홍보 기간에는 상단 메뉴 위 배너로 알리고 대회 구간에서 공식 포스터·예매처·대진표로 연결한다', async ({
   page,
   isMobile,
 }) => {
@@ -18,11 +18,13 @@ test('홍보 기간에는 히어로 다음에 공식 포스터를 표시하고 �
       .first(),
   ).toBeVisible()
   const events = page.locator('#zfn')
-  await expect(page.locator('#koreanzombie + .site-content > section:first-child')).toHaveAttribute(
-    'id',
-    'zfn',
-  )
-  await expect(page.locator('#legacy + #media')).toHaveCount(1)
+  // 대회 전까지는 상단 메뉴 위의 배너로 알리고, 대회 구간은 코리안 좀비 다음 자리에 둔다.
+  const banner = page.getByRole('complementary', { name: 'ZFN 대회 안내' })
+  await expect(banner).toContainText('D-18')
+  const bannerBox = await banner.boundingBox()
+  const headerBox = await page.locator('.site-header').boundingBox()
+  expect(bannerBox.y + bannerBox.height).toBeLessThanOrEqual(headerBox.y + 1)
+  await expect(page.locator('#legacy + #zfn + #media')).toHaveCount(1)
   await expect(events.getByRole('heading', { name: '궁중잔치 : TAL' })).toBeVisible()
   await expect(events.locator('time')).toHaveAttribute('datetime', '2026-12-19')
   const checkPoster = async (posterName, ticketlinkName, nolName, fullCardName) => {
@@ -73,6 +75,26 @@ test('홍보 기간에는 히어로 다음에 공식 포스터를 표시하고 �
     'NOL Ticket',
     'Open the full fight card',
   )
+})
+
+test('대회 배너를 누르면 대회 구간으로 가고, 닫으면 그 대회가 끝날 때까지 다시 나오지 않는다', async ({
+  page,
+  context,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-12-01T03:00:00Z'))
+  await page.goto('./')
+  await expect(page.locator('#site-loader')).toBeHidden()
+  const banner = page.getByRole('complementary', { name: 'ZFN 대회 안내' })
+  await banner.getByRole('link').click()
+  await expect(page).toHaveURL(/\/zfn$/)
+  await expect(page.locator('#zfn h2')).toBeInViewport()
+  await banner.getByRole('button', { name: '대회 안내 닫기' }).click()
+  await expect(banner).toHaveCount(0)
+  const saved = (await context.cookies()).find((cookie) => cookie.name === 'kz.zfn.2026-12-19')
+  expect(saved?.value).toBe('closed')
+  await page.reload()
+  await expect(page.locator('#site-loader')).toBeHidden()
+  await expect(banner).toHaveCount(0)
 })
 
 test('대회 해시와 직접 진입 주소가 해당 섹션을 표시한다', async ({ page }) => {
@@ -126,6 +148,7 @@ test('공식 경기일이 지나면 예매 링크를 내리고 공식 일정으�
   await expect(page.locator('#zfn h2')).toBeInViewport()
   await expect(page.locator('.site-content > section:first-child')).toHaveAttribute('id', 'program')
   await expect(page.locator('#legacy + #zfn + #media')).toHaveCount(1)
+  await expect(page.getByRole('complementary', { name: 'ZFN 대회 안내' })).toHaveCount(0)
   await expect(page.locator('#zfn a')).toHaveCount(1)
   await expect(page.locator('#zfn a')).toHaveAttribute('href', 'https://zfnofficial.com/upcoming')
 })

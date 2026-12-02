@@ -4,6 +4,7 @@ const dist = new URL('../dist/', import.meta.url)
 const entry = new URL('index.html', dist)
 const sections = [
   'koreanzombie',
+  'legacy',
   'gym',
   'trainer',
   'program',
