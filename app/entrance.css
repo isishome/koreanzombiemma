@@ -73,10 +73,6 @@ body {
   width: 78%;
 }
 
-.entrance-silhouette {
-  filter: brightness(0);
-}
-
 .entrance-meter,
 #site-loader-label,
 .entrance-action {

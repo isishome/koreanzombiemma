@@ -30,7 +30,7 @@ const measurePaint = async (page, loader, expected) => {
     expected === 0
       ? await art.screenshot({
           style:
-            '.entrance-silhouette { visibility: hidden !important; } .entrance-paint { clip-path: none !important; filter: brightness(0); }',
+            '.entrance-silhouette { visibility: hidden !important; } .entrance-paint { clip-path: none !important; filter: url(#entrance-ink); }',
         })
       : undefined
   await test.info().attach(`${expected * 100}%`, { body: screenshot, contentType: 'image/png' })
@@ -93,7 +93,8 @@ const dispatchInternalReplay = (page) =>
     document.dispatchEvent(new CustomEvent('entrance:replay', { detail: document.activeElement })),
   )
 
-test('내부 재생 이벤트의 원본 실루엣과 손부터 이마까지의 자동 채색을 화면 픽셀로 확인한다', async ({
+// iPhone(WebKit)에서도 실행한다. WebKit은 SVG 요소의 CSS filter 함수를 무시해 채색이 처음부터 보인 적이 있다.
+test('내부 재생 이벤트의 원본 실루엣과 손부터 이마까지의 자동 채색을 화면 픽셀로 확인한다 @webkit', async ({
   page,
 }) => {
   await page.goto('./')

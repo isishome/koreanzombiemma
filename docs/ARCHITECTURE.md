@@ -44,7 +44,7 @@ Vue Router로 섹션을 이동하고 vue-i18n이 한국어와 영어 메시지�
 
 Storybook은 앱의 번역 플러그인과 스타일을 미리보기에도 적용한다. 상세 대화상자 스토리에서 사진을 열면 브라우저 언어에 따라 닫기 버튼의 텍스트가 바뀐다.
 
-Playwright 검증은 배포 빌드를 데스크톱과 모바일 크기로 연다. 외부 HTTPS 요청에는 빈 응답을 제공하므로 Google 지도 프레임의 언어별 주소와 사이트의 접근성을 외부 지도·글꼴 제공 상태에 관계없이 검사할 수 있다. 프로그램 화면에 axe-core를 적용한다. 운영 환경에서 외부 지도가 실제로 표시되는지는 별도 점검한다. 제목용 Barlow Condensed는 로컬 폰트 파일로 배포된다. 브라우저 테스트를 처음 실행할 때는 `npx playwright install chromium`으로 브라우저를 설치하거나, 설치된 Chrome을 사용하려면 PowerShell에서 `$env:PLAYWRIGHT_CHANNEL = "chrome"`을 설정한다.
+Playwright 검증은 배포 빌드를 데스크톱과 모바일 크기로 연다. 외부 HTTPS 요청에는 빈 응답을 제공하므로 Google 지도 프레임의 언어별 주소와 사이트의 접근성을 외부 지도·글꼴 제공 상태에 관계없이 검사할 수 있다. 프로그램 화면에 axe-core를 적용한다. 운영 환경에서 외부 지도가 실제로 표시되는지는 별도 점검한다. 제목용 Barlow Condensed는 로컬 폰트 파일로 배포된다. 브라우저 테스트를 처음 실행할 때는 `npx playwright install chromium webkit`으로 브라우저를 설치한다. 설치된 Chrome을 데스크톱·모바일 프로젝트에 쓰려면 PowerShell에서 `$env:PLAYWRIGHT_CHANNEL = "chrome"`을 설정한다. `iphone` 프로젝트는 테스트 제목에 `@webkit`이 붙은 시나리오만 WebKit으로 실행해 iPhone Safari와의 엔진 차이를 확인한다.
 
 하네스 문서 변경 시 PowerShell 7 이상에서 아래 두 명령을 실행한다. 첫 명령은 문서 구조와 상대 링크를 확인한다. 두 번째 명령은 임시 사본을 만들어 오류 사례를 검사하고 자체 정리한다.
 

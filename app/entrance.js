@@ -12,6 +12,16 @@
     const silhouette = element('use')
     silhouette.setAttribute('href', `#${original.id}`)
     silhouette.classList.add('entrance-silhouette')
+    // WebKit은 SVG 요소에 CSS filter 함수를 적용하지 않으므로, 원본 투명도를 지킨 채
+    // 색만 검정으로 바꾸는 SVG 필터로 실루엣을 만든다.
+    const inkFilter = element('filter')
+    inkFilter.id = 'entrance-ink'
+    const toBlack = element('feColorMatrix')
+    toBlack.setAttribute('type', 'matrix')
+    toBlack.setAttribute('values', '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0')
+    inkFilter.append(toBlack)
+    face.querySelector('defs').append(inkFilter)
+    silhouette.setAttribute('filter', 'url(#entrance-ink)')
     const paint = element('g')
     paint.classList.add('entrance-paint')
     original.replaceWith(silhouette, paint)
