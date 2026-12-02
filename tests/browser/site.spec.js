@@ -112,6 +112,11 @@ test('상단 메뉴와 드로어 메뉴가 본문 구간과 같은 순서를 따
       links.map((link) => link.textContent.trim() || link.querySelector('img')?.alt),
     )
     expect(names).toEqual(['프로그램', '일정표', '트레이너', '체육관', 'ZFN 대회 안내'])
+    // 스크롤해 현재 구간이 바뀌어도 상단 메뉴는 오른쪽 정렬을 유지한다.
+    const before = await page.locator('.desktop-nav').boundingBox()
+    await page.locator('#schedule').scrollIntoViewIfNeeded()
+    await expect(page.locator('.desktop-nav .is-current')).toHaveCount(1)
+    expect((await page.locator('.desktop-nav').boundingBox()).x).toBeCloseTo(before.x, 0)
   }
   await page.getByRole('button', { name: '메뉴', exact: true }).click()
   const drawer = await page

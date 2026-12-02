@@ -127,9 +127,6 @@ body {
   width: 1.9rem;
   height: auto;
 }
-.site-title:has(+ .header-section) {
-  margin-right: 0;
-}
 /* 모바일 헤더의 현재 구간 이름. 넓은 화면은 메뉴의 밑줄로 같은 정보를 보여 준다 */
 .header-section {
   display: none;
@@ -653,6 +650,11 @@ body {
 @media (max-width: 63.99rem) {
   .desktop-nav {
     display: none;
+  }
+  /* 구간 이름이 있을 때만 로고 대신 이름이 남은 폭을 채운다. 넓은 화면에서는 이름이 숨겨져
+     있으므로 이 규칙을 적용하면 상단 메뉴가 왼쪽으로 붙는다 */
+  .site-title:has(+ .header-section) {
+    margin-right: 0;
   }
   .header-section {
     display: block;

@@ -108,7 +108,7 @@ const eventDate = computed(() => {
   --event-metal: var(--color-brand);
   --event-secondary: var(--color-muted);
   color: var(--color-text);
-  background: var(--color-surface);
+  background: var(--color-bg);
 }
 .fight-inner {
   max-width: var(--site-width);

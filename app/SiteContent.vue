@@ -278,8 +278,10 @@ onBeforeUnmount(() => compactQuery.removeEventListener('change', followScreen))
     calc((100% - var(--site-width)) / 2 + var(--site-gutter))
   );
 }
-#schedule,
-#contact {
+/* 첫 화면(어두운 바탕) 다음부터 구간 순서대로 밝은 바탕과 어두운 바탕을 번갈아 둔다:
+   프로그램·트레이너·코리안 좀비는 밝게, 일정표·체육관·ZFN·오시는길은 어둡게 */
+#program,
+#legacy {
   background: var(--color-surface);
 }
 .section-heading {
@@ -423,7 +425,7 @@ onBeforeUnmount(() => compactQuery.removeEventListener('change', followScreen))
   --band-bg: var(--color-bg);
   background: var(--band-bg);
 }
-#gym.banded {
+#trainer.banded {
   --band-bg: var(--color-surface);
 }
 /* 화면 폭 전체를 쓰는 사진 위에 제목을 올리고 아래는 구간 바탕으로 이어진다 */
