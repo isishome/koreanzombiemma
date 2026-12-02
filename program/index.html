@@ -3,7 +3,7 @@
   <head>
     <meta name="robots" content="noindex, nofollow" />
     <meta charset="UTF-8" />
-    <script data-plan='{"modules":[{"path":"assets/index-JSpxXRU_.js","bytes":225117},{"path":"assets/index-BLTY4hHQ.css","bytes":71189},{"path":"assets/SiteContent-Ci_N6oR7.js","bytes":24662},{"path":"assets/SiteContent-DX7yWzcU.css","bytes":21545}],"font":{"path":"assets/barlow-condensed-latin-800-normal-BKzMuPgK.woff2","bytes":22464},"header":{"path":"images/main/logosss.png","bytes":3193},"hero":[{"path":"images/main/top_400.webp","bytes":8500,"width":400},{"path":"images/main/top_800.webp","bytes":23426,"width":800},{"path":"images/main/top_1200.webp","bytes":43406,"width":1200},{"path":"images/main/top_1600.webp","bytes":64520,"width":1600},{"path":"images/main/top_400.jpg","bytes":18406,"width":400},{"path":"images/main/top_800.jpg","bytes":55135,"width":800},{"path":"images/main/top_1200.jpg","bytes":108442,"width":1200},{"path":"images/main/top_1600.jpg","bytes":172146,"width":1600}],"data":{"main":1471,"master":5632,"awards":2138,"gym":6045,"trainer":6246,"program":3851,"schedule":11731,"notice":1006,"zfn":1580}}' data-base="/koreanzombiemma/">// HTML을 읽는 동안 요청을 시작하고, Vue는 여기서 읽은 응답을 이어받는다.
+    <script data-plan='{"modules":[{"path":"assets/index-DunA49W0.js","bytes":225117},{"path":"assets/index-CarHbKNy.css","bytes":71549},{"path":"assets/SiteContent-DddSlk9W.js","bytes":24662},{"path":"assets/SiteContent-DX7yWzcU.css","bytes":21545}],"font":{"path":"assets/barlow-condensed-latin-800-normal-BKzMuPgK.woff2","bytes":22464},"header":{"path":"images/main/logosss.png","bytes":3193},"hero":[{"path":"images/main/top_400.webp","bytes":8500,"width":400},{"path":"images/main/top_800.webp","bytes":23426,"width":800},{"path":"images/main/top_1200.webp","bytes":43406,"width":1200},{"path":"images/main/top_1600.webp","bytes":64520,"width":1600},{"path":"images/main/top_400.jpg","bytes":18406,"width":400},{"path":"images/main/top_800.jpg","bytes":55135,"width":800},{"path":"images/main/top_1200.jpg","bytes":108442,"width":1200},{"path":"images/main/top_1600.jpg","bytes":172146,"width":1600}],"data":{"main":1471,"master":5632,"awards":2138,"gym":6045,"trainer":6246,"program":3851,"schedule":11731,"notice":1006,"zfn":1580}}' data-base="/koreanzombiemma/">// HTML을 읽는 동안 요청을 시작하고, Vue는 여기서 읽은 응답을 이어받는다.
 ;(() => {
   const { base, plan: encodedPlan } = document.currentScript.dataset
   const plan = JSON.parse(encodedPlan)
@@ -292,10 +292,6 @@
   width: 78%;
 }
 
-.entrance-silhouette {
-  filter: brightness(0);
-}
-
 .entrance-meter,
 #site-loader-label,
 .entrance-action {
@@ -347,8 +343,8 @@
   }
 }
 </style>
-    <script type="module" crossorigin src="/koreanzombiemma/assets/index-JSpxXRU_.js"></script>
-    <link rel="preload" as="style" data-entry-style onload="this.onload=null;this.rel='stylesheet'" crossorigin href="/koreanzombiemma/assets/index-BLTY4hHQ.css"><noscript><link rel="stylesheet" crossorigin href="/koreanzombiemma/assets/index-BLTY4hHQ.css"></noscript>
+    <script type="module" crossorigin src="/koreanzombiemma/assets/index-DunA49W0.js"></script>
+    <link rel="preload" as="style" data-entry-style onload="this.onload=null;this.rel='stylesheet'" crossorigin href="/koreanzombiemma/assets/index-CarHbKNy.css"><noscript><link rel="stylesheet" crossorigin href="/koreanzombiemma/assets/index-CarHbKNy.css"></noscript>
   </head>
   <body>
     <dialog
@@ -472,6 +468,16 @@
     const silhouette = element('use')
     silhouette.setAttribute('href', `#${original.id}`)
     silhouette.classList.add('entrance-silhouette')
+    // WebKit은 SVG 요소에 CSS filter 함수를 적용하지 않으므로, 원본 투명도를 지킨 채
+    // 색만 검정으로 바꾸는 SVG 필터로 실루엣을 만든다.
+    const inkFilter = element('filter')
+    inkFilter.id = 'entrance-ink'
+    const toBlack = element('feColorMatrix')
+    toBlack.setAttribute('type', 'matrix')
+    toBlack.setAttribute('values', '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0')
+    inkFilter.append(toBlack)
+    face.querySelector('defs').append(inkFilter)
+    silhouette.setAttribute('filter', 'url(#entrance-ink)')
     const paint = element('g')
     paint.classList.add('entrance-paint')
     original.replaceWith(silhouette, paint)
