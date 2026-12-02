@@ -35,38 +35,6 @@
       "twitter": "https://twitter.com/KoreanZombieMMA"
     },
     {
-      "src": "images/trainer/bsm.png",
-      "framing": {
-        "width": 168.2,
-        "left": -30.8,
-        "top": 8,
-        "mask": "images/trainer/bsm-mask.png",
-        "saturation": 0.48
-      },
-      "thumbnailSrcset": "images/trainer/bsm_250.webp 250w",
-      "name": {
-        "ko": "백승민",
-        "en": "Seung Min Baek"
-      },
-      "height": {
-        "ko": "183cm",
-        "en": "6ft"
-      },
-      "weight": {
-        "ko": "페더급",
-        "en": "Fetherweight"
-      },
-      "style": {
-        "ko": "킥복싱, 주짓수",
-        "en": "KickBoxing, Jiu-Jitsu"
-      },
-      "job": {
-        "ko": "개인트레이너",
-        "en": "Personal Trainer"
-      },
-      "youtube": "https://www.youtube.com/channel/UChbwNMMDQ0Ee4cTKJCanNMA"
-    },
-    {
       "src": "images/trainer/hjy.jpg",
       "framing": {
         "width": 246.3,
@@ -160,67 +128,6 @@
       }
     },
     {
-      "src": "images/trainer/ckj.png",
-      "framing": {
-        "width": 166.6,
-        "left": -28.5,
-        "top": 2.2,
-        "mask": "images/trainer/ckj-mask.png"
-      },
-      "thumbnailSrcset": "images/trainer/ckj_225.webp 225w",
-      "name": {
-        "ko": "최강주",
-        "en": "Kang Joo Choi"
-      },
-      "height": {
-        "ko": "179cm",
-        "en": "5.9ft"
-      },
-      "weight": {
-        "ko": "페더급",
-        "en": "Fetherweight"
-      },
-      "style": {
-        "ko": "주짓수",
-        "en": "Jiu-Jitsu"
-      },
-      "job": {
-        "ko": "개인트레이너",
-        "en": "Personal Trainer"
-      }
-    },
-    {
-      "src": "images/trainer/pmh.png",
-      "framing": {
-        "width": 173.2,
-        "left": -30.9,
-        "top": 1.4,
-        "mask": "images/trainer/pmh-mask.png"
-      },
-      "thumbnailSrcset": "images/trainer/pmh_250.webp 250w",
-      "name": {
-        "ko": "박문호",
-        "en": "Moon Ho Park"
-      },
-      "height": {
-        "ko": "179cm",
-        "en": "5.9ft"
-      },
-      "weight": {
-        "ko": "웰터급",
-        "en": "Welterweight"
-      },
-      "style": {
-        "ko": "복싱",
-        "en": "Boxing"
-      },
-      "job": {
-        "ko": "개인트레이너",
-        "en": "Personal Trainer"
-      },
-      "youtube": "https://www.youtube.com/channel/UCz0F-eW0TCO7WiC3cBqJ-qQ"
-    },
-    {
       "src": "images/trainer/chg.png",
       "framing": {
         "width": 186.1,
@@ -248,6 +155,130 @@
       "job": {
         "ko": "개인트레이너",
         "en": "Personal Trainer"
+      }
+    },
+    {
+      "src": "images/trainer/pjh.jpg",
+      "name": {
+        "ko": "박재현",
+        "en": "Jae Hyeon Park"
+      },
+      "height": {
+        "ko": "178cm",
+        "en": "5.8ft"
+      },
+      "weight": {
+        "ko": "라이트급",
+        "en": "Lightweight"
+      },
+      "style": {
+        "ko": "레슬링, 복싱",
+        "en": "Wrestling, Boxing"
+      },
+      "job": {
+        "ko": "개인트레이너",
+        "en": "Personal Trainer"
+      },
+      "instagram": "https://www.instagram.com/jaehyun1210",
+      "thumbnailSrcset": "images/trainer/pjh_800.webp 800w",
+      "framing": {
+        "width": 208,
+        "left": -53,
+        "top": -19.9,
+        "mask": "images/trainer/pjh-mask.png"
+      }
+    },
+    {
+      "src": "images/trainer/csk.jpg",
+      "name": {
+        "ko": "최승국",
+        "en": "Seung Guk Choi"
+      },
+      "height": {
+        "ko": "170cm",
+        "en": "5.6ft"
+      },
+      "weight": {
+        "ko": "플라이급",
+        "en": "Flyweight"
+      },
+      "style": {
+        "ko": "레슬링, 복싱",
+        "en": "Wrestling, Boxing"
+      },
+      "job": {
+        "ko": "개인트레이너",
+        "en": "Personal Trainer"
+      },
+      "instagram": "https://www.instagram.com/tto223",
+      "thumbnailSrcset": "images/trainer/csk_600.webp 600w",
+      "framing": {
+        "width": 181,
+        "left": -40.3,
+        "top": -6.7,
+        "mask": "images/trainer/csk-mask.png"
+      }
+    },
+    {
+      "src": "images/trainer/osw.jpg",
+      "name": {
+        "ko": "오세원",
+        "en": "Se Won Oh"
+      },
+      "height": {
+        "ko": "165cm",
+        "en": "5.4ft"
+      },
+      "weight": {
+        "ko": "플라이급",
+        "en": "Flyweight"
+      },
+      "style": {
+        "ko": "복싱",
+        "en": "Boxing"
+      },
+      "job": {
+        "ko": "개인트레이너",
+        "en": "Personal Trainer"
+      },
+      "instagram": "https://www.instagram.com/oh_se_won",
+      "thumbnailSrcset": "images/trainer/osw_600.webp 600w",
+      "framing": {
+        "width": 176,
+        "left": -34.8,
+        "top": -0.2,
+        "mask": "images/trainer/osw-mask.png"
+      }
+    },
+    {
+      "src": "images/trainer/jys.jpg",
+      "name": {
+        "ko": "장윤성",
+        "en": "Yoon Sung Jang"
+      },
+      "height": {
+        "ko": "182cm",
+        "en": "6.0ft"
+      },
+      "weight": {
+        "ko": "웰터급",
+        "en": "Welterweight"
+      },
+      "style": {
+        "ko": "킥복싱, 레슬링",
+        "en": "KickBoxing, Wrestling"
+      },
+      "job": {
+        "ko": "개인트레이너",
+        "en": "Personal Trainer"
+      },
+      "instagram": "https://www.instagram.com/02_jys",
+      "thumbnailSrcset": "images/trainer/jys_400.webp 400w",
+      "framing": {
+        "width": 212,
+        "left": -49.3,
+        "top": -32.1,
+        "mask": "images/trainer/jys-mask.png"
       }
     }
   ]
