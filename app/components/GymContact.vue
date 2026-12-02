@@ -113,4 +113,23 @@ const maps = {
     grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
   }
 }
+@media (max-width: 47.99rem) {
+  /* 주소·연락처·지도가 한 화면에 들어오도록 줄인다 */
+  .visit-grid {
+    gap: 1.25rem;
+  }
+  .visit-address {
+    font-size: 1.3rem;
+  }
+  .map-link {
+    margin-block: 0.25rem 0.5rem;
+  }
+  .visit-contact {
+    padding-block: 0.35rem;
+  }
+  .visit-grid iframe {
+    aspect-ratio: 16 / 10;
+    min-height: 12rem;
+  }
+}
 </style>

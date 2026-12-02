@@ -30,8 +30,15 @@ const drawer = ref<HTMLDialogElement>()
 const mainLinks = ['gym', 'program', 'trainer', 'zfn'] as const
 const languages: SiteLocale[] = ['ko', 'en']
 const currentSection = ref('')
+const labelledSections = ['zfn', 'program', 'schedule', 'trainer', 'gym', 'media', 'contact']
 let sectionObserver: IntersectionObserver | undefined
 const gym = computed(() => data.value?.main ?? gymSnapshot)
+// 모바일 헤더에 지금 보고 있는 구간 이름을 보여 준다.
+const sectionLabel = computed(() => {
+  const id = currentSection.value
+  if (id === 'legacy') return gym.value.koreanzombie[locale.value === 'ko' ? 'ko' : 'en']
+  return labelledSections.includes(id) ? t(id) : ''
+})
 const socialLinks = [
   { name: 'youtube', url: 'https://www.youtube.com/channel/UCc7o0OkR2BDFN4TCgPChjEw' },
   { name: 'instagram', url: 'https://www.instagram.com/koreanzombiemma' },
@@ -119,6 +126,7 @@ onBeforeUnmount(() => {
         <img :src="assetUrl('images/main/logosss.png')" alt="" width="50" height="57" />
         <span lang="en">{{ t('brand.title') }}</span>
       </RouterLink>
+      <span v-if="sectionLabel" class="header-section" aria-hidden="true">{{ sectionLabel }}</span>
       <nav class="desktop-nav" :aria-label="t('nav.menu')">
         <RouterLink
           v-for="section in mainLinks"

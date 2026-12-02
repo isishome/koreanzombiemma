@@ -213,19 +213,22 @@ const showClass = (item: ScheduleClass, day: string, event: MouseEvent) => {
   }
   .agenda-classes button {
     display: grid;
-    grid-template-columns: minmax(5.5rem, 27%) 1fr;
+    grid-template-columns: minmax(7.5rem, 38%) 1fr;
     align-items: center;
     width: 100%;
     min-height: var(--control-size);
     gap: clamp(0.75rem, 4vw, 2rem);
-    padding-block: 0.8rem;
+    padding-block: 0.45rem;
     text-align: start;
     cursor: pointer;
   }
+  /* 종료 시간을 시작 시간 옆에 두어 한 수업이 한 줄에 들어오게 한다 */
   .agenda-hours {
-    display: grid;
-    gap: 0.17rem;
-    font: 800 clamp(1.7rem, 6.4vw, 2.1rem)/1 var(--font-brand);
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 0.35rem;
+    font: 800 clamp(1.4rem, 5.4vw, 1.7rem)/1 var(--font-brand);
     font-variant-numeric: tabular-nums;
   }
   .agenda-end {
@@ -236,7 +239,7 @@ const showClass = (item: ScheduleClass, day: string, event: MouseEvent) => {
     content: '– ';
   }
   .agenda-classes strong {
-    font-size: clamp(1.05rem, 4.1vw, 1.3rem);
+    font-size: clamp(0.98rem, 3.8vw, 1.15rem);
     font-weight: 650;
     line-height: 1.4;
     word-break: keep-all;

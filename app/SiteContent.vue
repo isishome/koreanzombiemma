@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { Play, X } from '@lucide/vue'
@@ -24,6 +24,8 @@ const language = computed(() => (locale.value === 'ko' ? 'ko' : 'en'))
 const video = ref<HTMLVideoElement | null>(null)
 const showVideo = ref(false)
 const activeProgram = ref(0)
+const compactQuery = window.matchMedia('(max-width: 47.99rem)')
+const compactScreen = ref(compactQuery.matches)
 const defaultTrainingPhoto = {
   prefix: 'images/master/master_04_',
   webpPrefix: 'images/editorial/training-',
@@ -55,6 +57,9 @@ const trainingSources = (prefix: string, format: string) =>
   [400, 800].map((width) => `${assetUrl(`${prefix}${width}.${format}`)} ${width}w`).join(', ')
 const selectTraining = (index: number, event: Event) => {
   if ((event.currentTarget as HTMLDetailsElement).open) activeProgram.value = index
+}
+const followScreen = (event: MediaQueryListEvent) => {
+  compactScreen.value = event.matches
 }
 const startVideo = async () => {
   showVideo.value = true
@@ -105,6 +110,9 @@ watch(
   },
   { immediate: true },
 )
+
+compactQuery.addEventListener('change', followScreen)
+onBeforeUnmount(() => compactQuery.removeEventListener('change', followScreen))
 </script>
 
 <template>
@@ -250,12 +258,13 @@ watch(
             {{ showVideo ? t('closeArchiveVideo') : t('playArchiveVideo') }}
           </button>
         </div>
-        <div>
-          <h3 class="awards-title">{{ t('awardsTitle') }}</h3>
+        <!-- 같은 경력이 첫 화면 띠에도 있어 모바일에서는 접어 두고, 넓은 화면에서는 펼친다. -->
+        <details class="awards" :open="!compactScreen">
+          <summary class="awards-title">{{ t('awardsTitle') }}</summary>
           <ul class="award-list">
             <li v-for="award in data.awards" :key="award.desc.ko">{{ award.desc[language] }}</li>
           </ul>
-        </div>
+        </details>
       </div>
       <SiteGallery :images="data.master" :title="data.main.koreanzombie[language]" />
     </section>
@@ -600,10 +609,26 @@ watch(
   }
 }
 .awards-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--control-size);
   padding-bottom: 0.6rem;
   border-bottom: 1px solid var(--color-text);
+  list-style: none;
+  cursor: pointer;
   font: 750 clamp(1.3rem, 2.2vw, 1.9rem)/1.3 var(--font-sans);
   letter-spacing: -0.03em;
+}
+.awards-title::-webkit-details-marker {
+  display: none;
+}
+.awards-title::after {
+  content: '+';
+  font-weight: 500;
+}
+.awards[open] .awards-title::after {
+  content: '−';
 }
 .award-list li {
   padding-block: 0.65rem;
@@ -647,6 +672,37 @@ watch(
   }
 }
 @media (max-width: 47.99rem) {
+  /* 모바일에서는 구간마다 내용이 한 화면 안에 들어오도록 여백과 크기를 줄인다 */
+  .site-content {
+    --chapter-space: 2.75rem;
+  }
+  .section-heading,
+  .program-heading {
+    padding-bottom: 1rem;
+    margin-block-end: 0;
+  }
+  .program-list summary {
+    padding-block: 0.55rem;
+    font-size: 1.05rem;
+  }
+  .program-list details p {
+    padding-bottom: 0.75rem;
+    line-height: 1.65;
+  }
+  .training-photo[data-portrait='true'] img {
+    aspect-ratio: 1;
+  }
+  .schedule-note {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+  }
+  .photo-band {
+    min-height: 15rem;
+  }
+  .award-list li {
+    padding-block: 0.45rem;
+    font-size: 0.92rem;
+  }
   .program-list details[open] {
     border-bottom: 0;
   }

@@ -246,5 +246,15 @@ const eventDate = computed(() => {
   .bill-print {
     margin-inline: calc(-1 * var(--site-gutter));
   }
+  .fight-inner {
+    padding-block: 2.75rem;
+  }
+  /* 세로로 긴 공식 포스터는 자르지 않고 원래 비율 그대로 높이만 묶어 가운데에 둔다 */
+  .bill-print img {
+    width: auto;
+    max-width: 100%;
+    height: 46svh;
+    margin-inline: auto;
+  }
 }
 </style>

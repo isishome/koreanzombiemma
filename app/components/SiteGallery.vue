@@ -326,7 +326,9 @@ onBeforeUnmount(() => {
   padding-block: 0 0.85rem;
 }
 .gallery-bar h3 {
-  font-size: clamp(1.15rem, 2vw, 1.65rem);
+  /* 구간 제목과 헷갈리지 않도록 작고 흐린 소제목으로 둔다 */
+  color: var(--color-muted);
+  font-size: 0.95rem;
   font-weight: 600;
 }
 .gallery-count {
@@ -443,6 +445,17 @@ onBeforeUnmount(() => {
   font-size: clamp(1.45rem, 2.25vw, 2.25rem);
   line-height: 1.18;
   letter-spacing: -0.035em;
+}
+@media (max-width: 47.99rem) {
+  .gallery[data-portraits='true'] {
+    --gallery-frame: min(46%, 13rem);
+  }
+  .gallery[data-portraits='true'] .gallery-caption strong {
+    font-size: 1.2rem;
+  }
+  .gallery-caption {
+    padding-block: 0.5rem;
+  }
 }
 .profile-caption {
   display: flex;
