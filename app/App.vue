@@ -122,52 +122,56 @@ onBeforeUnmount(() => {
 
 <template>
   <a class="skip-link" href="#site-main">{{ t('nav.skip') }}</a>
-  <EventBanner v-if="upcoming" :key="upcoming.day" :event="upcoming" :ends-at="endsAt" />
-  <header class="site-header">
-    <div class="header-inner">
-      <RouterLink :to="{ name: 'main' }" class="site-title" :aria-label="t('brand.title')">
-        <img :src="assetUrl('images/main/logosss.png')" alt="" width="50" height="57" />
-        <span lang="en">{{ t('brand.title') }}</span>
-      </RouterLink>
-      <span v-if="sectionLabel" class="header-section" aria-hidden="true">{{ sectionLabel }}</span>
-      <nav class="desktop-nav" :aria-label="t('nav.menu')">
-        <RouterLink
-          v-for="section in mainLinks"
-          :key="section"
-          :to="{ name: 'section', params: { sec: section } }"
-          :class="{ 'is-current': currentSection === section }"
-        >
-          <img
-            v-if="section === 'zfn'"
-            class="zfn-wordmark"
-            :src="zfnWordmark"
-            :alt="t('event.navigation')"
-            width="183"
-            height="72"
-          />
-          <template v-else>{{ t(section) }}</template>
+  <div class="site-top">
+    <EventBanner v-if="upcoming" :key="upcoming.day" :event="upcoming" :ends-at="endsAt" />
+    <header class="site-header">
+      <div class="header-inner">
+        <RouterLink :to="{ name: 'main' }" class="site-title" :aria-label="t('brand.title')">
+          <img :src="assetUrl('images/main/logosss.png')" alt="" width="50" height="57" />
+          <span lang="en">{{ t('brand.title') }}</span>
         </RouterLink>
-      </nav>
-      <a
-        class="call-action header-call"
-        :href="contactHref"
-        :aria-label="`${t('hero.call')} ${contactLabel}`"
-      >
-        {{ t('hero.call') }}
-      </a>
-      <button
-        type="button"
-        class="menu-button"
-        :aria-label="t('nav.menu')"
-        aria-haspopup="dialog"
-        :aria-expanded="menuOpen"
-        aria-controls="site-menu"
-        @click="menuOpen = true"
-      >
-        <Menu aria-hidden="true" />
-      </button>
-    </div>
-  </header>
+        <span v-if="sectionLabel" class="header-section" aria-hidden="true">{{
+          sectionLabel
+        }}</span>
+        <nav class="desktop-nav" :aria-label="t('nav.menu')">
+          <RouterLink
+            v-for="section in mainLinks"
+            :key="section"
+            :to="{ name: 'section', params: { sec: section } }"
+            :class="{ 'is-current': currentSection === section }"
+          >
+            <img
+              v-if="section === 'zfn'"
+              class="zfn-wordmark"
+              :src="zfnWordmark"
+              :alt="t('event.navigation')"
+              width="183"
+              height="72"
+            />
+            <template v-else>{{ t(section) }}</template>
+          </RouterLink>
+        </nav>
+        <a
+          class="call-action header-call"
+          :href="contactHref"
+          :aria-label="`${t('hero.call')} ${contactLabel}`"
+        >
+          {{ t('hero.call') }}
+        </a>
+        <button
+          type="button"
+          class="menu-button"
+          :aria-label="t('nav.menu')"
+          aria-haspopup="dialog"
+          :aria-expanded="menuOpen"
+          aria-controls="site-menu"
+          @click="menuOpen = true"
+        >
+          <Menu aria-hidden="true" />
+        </button>
+      </div>
+    </header>
+  </div>
   <dialog
     id="site-menu"
     ref="drawer"

@@ -88,6 +88,13 @@ test('대회 배너를 누르면 대회 구간으로 가고, 닫으면 그 대�
   await banner.getByRole('link').click()
   await expect(page).toHaveURL(/\/zfn$/)
   await expect(page.locator('#zfn h2')).toBeInViewport()
+  // 스크롤한 뒤에도 배너는 헤더와 함께 화면 맨 위에 붙어 있고, 구간 제목을 가리지 않는다.
+  await expect.poll(() => banner.evaluate((element) => element.getBoundingClientRect().top)).toBe(0)
+  const bannerBox = await banner.boundingBox()
+  const headerBox = await page.locator('.site-header').boundingBox()
+  expect(headerBox.y).toBeCloseTo(bannerBox.y + bannerBox.height, 0)
+  const titleBox = await page.locator('#zfn h2').boundingBox()
+  expect(titleBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height)
   await banner.getByRole('button', { name: '대회 안내 닫기' }).click()
   await expect(banner).toHaveCount(0)
   const saved = (await context.cookies()).find((cookie) => cookie.name === 'kz.zfn.2026-12-19')

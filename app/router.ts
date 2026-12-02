@@ -79,8 +79,7 @@ export const router: Router = createRouter({
     const section = sectionForRoute(to)
     const el = section ? document.getElementById(section.toLowerCase()) : null
     if (el) {
-      const headerHeight =
-        document.querySelector('.site-header')?.getBoundingClientRect().height ?? 0
+      const headerHeight = document.querySelector('.site-top')?.getBoundingClientRect().height ?? 0
       // 첫 진입은 바로 이동하고, 페이지 안에서 메뉴로 옮길 때만 부드럽게 스크롤한다.
       const moving = from.matched.length > 0
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches

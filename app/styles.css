@@ -22,6 +22,9 @@
 :root {
   --site-width: 100rem;
   --site-header-height: 4.25rem;
+  --event-banner-height: 2.75rem;
+  /* 화면 위에 붙어 있는 배너와 헤더의 높이 합 */
+  --site-top-height: var(--site-header-height);
   --site-gutter: clamp(1.125rem, 4vw, 4.5rem);
   --control-size: 2.75rem;
   --bottom-bar-height: 0rem;
@@ -97,10 +100,16 @@ body {
   }
 }
 
-.site-header {
+:root:has(.event-banner) {
+  --site-top-height: calc(var(--site-header-height) + var(--event-banner-height));
+}
+/* 대회 배너와 헤더를 한 묶음으로 화면 위에 붙여 둔다 */
+.site-top {
   position: sticky;
   top: 0;
   z-index: 10;
+}
+.site-header {
   background: var(--color-bg);
 }
 .header-inner {
@@ -208,7 +217,7 @@ body {
   /* 한 줄로 늘어선 경력 띠가 격자 열을 넓히지 않도록 열 너비를 화면 폭으로 묶는다 */
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr auto;
-  min-height: min(calc(100svh - var(--site-header-height)), 56rem);
+  min-height: min(calc(100svh - var(--site-top-height)), 56rem);
   overflow: hidden;
   background: var(--color-bg);
 }

@@ -635,7 +635,7 @@ onBeforeUnmount(() => compactQuery.removeEventListener('change', followScreen))
   }
   .training-photo {
     position: sticky;
-    top: calc(var(--site-header-height) + 1rem);
+    top: calc(var(--site-top-height) + 1rem);
     grid-column: 1;
     grid-row: 1 / -1;
     border: 0;

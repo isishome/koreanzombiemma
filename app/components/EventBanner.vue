@@ -71,7 +71,7 @@ const close = () => {
   align-items: center;
   gap: 0.5rem;
   max-width: var(--site-width);
-  min-height: 2.75rem;
+  height: var(--event-banner-height);
   margin-inline: auto;
   padding-inline: var(--site-gutter);
 }

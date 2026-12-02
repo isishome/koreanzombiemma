@@ -3,7 +3,7 @@ import { nextTick } from 'vue'
 // 라우터가 진입 화면을 열고 스크롤할 위치를 현재 문서 좌표로 구한다.
 const entryViewport = (section?: string) => {
   const target = section ? document.getElementById(section.toLowerCase()) : null
-  const header = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 0
+  const header = document.querySelector('.site-top')?.getBoundingClientRect().height ?? 0
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
   const scroll = target ? window.scrollY + target.getBoundingClientRect().top - header : 0
   const top = Math.max(0, Math.min(scroll, maxScroll)) - window.scrollY
