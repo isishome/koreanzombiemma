@@ -2,7 +2,7 @@
 
 - 상태: done
 - 갱신일: 2026-12-03
-- 작업 범위: `public/data/{schedule,trainer,awards,gym,program}.json`, `public/images/gym/`, `public/images/trainer/main_*`, `public/images/editorial/tour-overview-*`, `public/images/og.jpg`, 관련 브라우저 테스트
+- 작업 범위: `public/data/{schedule,trainer,awards,gym,program}.json`, `public/images/gym/`, `public/images/trainer/main_*`, `public/images/editorial/tour-overview-*`, 관련 브라우저 테스트
 - 적용 컨벤션: `docs/conventions/COMMON.md`(UI가 있는 경우), `stacks/frontend-common.md`
 
 [운영 사이트](http://koreanzombiemma.com/)의 `/data/*.json`과 이미지를 저장소와 대조해, 2022년 이후 운영에서 갱신된 정보를 반영한다.
