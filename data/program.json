@@ -27,10 +27,10 @@
       },
       "icon": "handshake",
       "photo": {
-        "prefix": "images/gym/gym_10_",
+        "prefix": "images/gym/gym_02_",
         "caption": {
-          "ko": "훈련장 바닥에 깔린 파란 지브라 매트",
-          "en": "Blue Zebra mats on the training floor"
+          "ko": "KOREAN ZOMBIE 글씨가 적힌 벽 앞의 넓은 파란 매트",
+          "en": "The wide blue mat in front of the KOREAN ZOMBIE wall"
         }
       },
       "desc": {
@@ -63,10 +63,10 @@
       },
       "icon": "sports_kabaddi",
       "photo": {
-        "prefix": "images/gym/gym_03_",
+        "prefix": "images/gym/gym_01_",
         "caption": {
-          "ko": "벽면 패드를 따라 넓게 펼쳐진 매트 공간",
-          "en": "The open mat space along the padded walls"
+          "ko": "샌드백 사이로 넓게 펼쳐진 파란 매트 훈련장",
+          "en": "The open blue mat training floor among the heavy bags"
         }
       },
       "desc": {
@@ -81,10 +81,10 @@
       },
       "icon": "health_and_safety",
       "photo": {
-        "prefix": "images/gym/gym_08_",
+        "prefix": "images/gym/gym_05_",
         "caption": {
-          "ko": "훈련장 한쪽에 나란히 걸린 샌드백",
-          "en": "Heavy bags hanging along the edge of the mat"
+          "ko": "파란 매트 위에 걸린 ZEBRA 샌드백",
+          "en": "A ZEBRA heavy bag hanging over the blue mat"
         }
       },
       "desc": {
@@ -99,10 +99,10 @@
       },
       "icon": "fitness_center",
       "photo": {
-        "prefix": "images/gym/gym_07_",
+        "prefix": "images/gym/gym_04_",
         "caption": {
-          "ko": "거울 앞에 무게별로 놓인 케틀벨",
-          "en": "Kettlebells lined up by weight in front of the mirror"
+          "ko": "거치대에 무게별로 놓인 덤벨과 케틀벨",
+          "en": "Dumbbells and kettlebells racked by weight"
         }
       },
       "desc": {

@@ -72,7 +72,14 @@
     {
       "src": "images/master/ufc.svg",
       "desc": {
-        "ko": "페더급 부문 랭킹3위 • 17-7-0 (승-패-무)",
+        "ko": "UFC 페더급 2번의 타이틀전",
+        "en": "Two UFC featherweight title challenge"
+      }
+    },
+    {
+      "src": "images/master/ufc.svg",
+      "desc": {
+        "ko": "페더급 부문 랭킹3위 기록 • 17-7-0 (승-패-무)",
         "en": "#3 Featherweight Division • 17-7-0 (W-L-D)"
       }
     }
