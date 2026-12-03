@@ -149,6 +149,21 @@ test('구간 제목과 사진 띠는 스크롤에 연동되고 모션 감소 설
   await expect(title).toHaveCSS('opacity', '1')
 })
 
+test('사진 띠는 들어오는 동안 양옆에서 서서히 열린다', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.locator('#site-loader')).toBeHidden()
+  const band = page.locator('#trainer .photo-band')
+  // 띠의 30%만 화면 아래에서 올라온 위치로 스크롤한다.
+  await band.evaluate((element) => {
+    const top = element.getBoundingClientRect().top + window.scrollY
+    window.scrollTo(0, top - window.innerHeight + element.offsetHeight * 0.3)
+  })
+  // 시작값(inset(10% 8% 0px))에 머물거나 바로 none으로 바뀌지 않고 중간값을 거친다.
+  await expect(band).not.toHaveCSS('clip-path', 'inset(10% 8% 0px)')
+  await expect(band).not.toHaveCSS('clip-path', 'none')
+  await expect(band).toHaveCSS('clip-path', /^inset\(/)
+})
+
 test('공식 경기일이 지나면 예매 링크를 내리고 공식 일정으로 안내한다', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-19T15:00:01Z'))
   await page.goto('zfn/')

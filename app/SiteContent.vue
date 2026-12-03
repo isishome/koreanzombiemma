@@ -485,9 +485,13 @@ onBeforeUnmount(() => compactQuery.removeEventListener('change', followScreen))
       animation-timeline: view();
       animation-range: cover 0% cover 100%;
     }
+    /* 끝값을 inset(0)으로 적어야 none과 섞이지 않고 서서히 열린다 */
     @keyframes band-open {
       from {
         clip-path: inset(10% 8% 0 8%);
+      }
+      to {
+        clip-path: inset(0);
       }
     }
     @keyframes band-drift {
