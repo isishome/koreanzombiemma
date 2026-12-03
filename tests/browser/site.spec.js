@@ -137,6 +137,29 @@ test('상단 메뉴와 드로어 메뉴가 본문 구간과 같은 순서를 따
   ])
 })
 
+// 브라우저 테스트로는 iOS Safari의 더블 탭 확대를 재현할 수 없어, 이를 막는 스타일이 적용됐는지 확인한다.
+test('조작 요소는 더블 탭 확대를 막고 핀치 확대는 허용한다 @webkit', async ({ page }) => {
+  await page.goto('program')
+  await expect(page.locator('#site-loader')).toBeHidden()
+  await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
+    'content',
+    'width=device-width, initial-scale=1',
+  )
+  await expect(page.locator('#program summary').first()).toHaveCSS('touch-action', 'manipulation')
+  await expect(page.locator('.site-title')).toHaveCSS('touch-action', 'manipulation')
+  await expect(page.locator('#program details p').first()).toHaveCSS('touch-action', 'auto')
+  const menu = page.getByRole('button', { name: '메뉴', exact: true })
+  if (await menu.isVisible()) {
+    await expect(menu).toHaveCSS('touch-action', 'manipulation')
+    await menu.click()
+    // 최상위 레이어에 뜨는 대화상자 안의 버튼에도 적용된다.
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'English' })).toHaveCSS(
+      'touch-action',
+      'manipulation',
+    )
+  }
+})
+
 test('프로그램 화면의 접근성 기본 검사', async ({ page }) => {
   await page.goto('program')
   await expect(page.locator('#program h2')).toBeInViewport()

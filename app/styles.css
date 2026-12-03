@@ -39,6 +39,21 @@ body {
   margin: 0;
   background: var(--color-bg);
 }
+
+/* 조작 요소를 빠르게 두 번 눌러도 확대되지 않게 한다. 핀치 확대는 그대로 허용한다. */
+@layer base {
+  a,
+  button,
+  summary,
+  label,
+  input,
+  select,
+  textarea,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+}
+
 #site-main {
   min-height: 100vh;
   background: var(--color-bg);
