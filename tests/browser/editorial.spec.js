@@ -27,7 +27,7 @@ test('홍보 기간에는 상단 메뉴 위 배너로 알리고 대회 구간에
   await expect(page.locator('#legacy + #zfn + #media')).toHaveCount(1)
   await expect(events.getByRole('heading', { name: '궁중잔치 : TAL' })).toBeVisible()
   await expect(events.locator('time')).toHaveAttribute('datetime', '2026-12-19')
-  const checkPoster = async (posterName, ticketlinkName, nolName, fullCardName) => {
+  const checkPoster = async (posterName, ticketlinkName, nolName, fullCardName, officialName) => {
     const poster = events.getByRole('img', { name: posterName })
     await poster.scrollIntoViewIfNeeded()
     await poster.evaluate((image) => image.decode())
@@ -37,7 +37,7 @@ test('홍보 기간에는 상단 메뉴 위 배너로 알리고 대회 구간에
     })
     expect(source).toContain(isMobile ? '-portrait-' : '-landscape-')
     expect(ratio).toBeCloseTo(isMobile ? 9 / 16 : 16 / 9, 2)
-    await expect(events.getByRole('link')).toHaveCount(3)
+    await expect(events.getByRole('link')).toHaveCount(4)
     const nol = events.getByRole('link', { name: nolName })
     const fullCard = events.getByRole('link', { name: fullCardName })
     await expect(events.getByRole('link', { name: ticketlinkName })).toHaveAttribute(
@@ -49,12 +49,24 @@ test('홍보 기간에는 상단 메뉴 위 배너로 알리고 대회 구간에
       'href',
       'https://cdn.imweb.me/upload/S20240223d741f5a26b540/5c0b6a1c24f61.jpg',
     )
+    const official = events.getByRole('link', { name: officialName })
+    await expect(official).toHaveAttribute('href', 'https://zfnofficial.com/')
+    await expect(official).toHaveAttribute('target', '_blank')
+    await expect(official).toBeVisible()
     await nol.focus()
     await page.keyboard.press('Tab')
     await expect(fullCard).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(official).toBeFocused()
   }
   await expect(page.locator('#site-loader')).toBeHidden()
-  await checkPoster('궁중잔치 : TAL 공식 포스터', '티켓링크', 'NOL 티켓', '전체 대진표 원본 보기')
+  await checkPoster(
+    '궁중잔치 : TAL 공식 포스터',
+    '티켓링크',
+    'NOL 티켓',
+    '전체 대진표 원본 보기',
+    'ZFN 공식 사이트',
+  )
   await expect(page.locator('#media a')).toHaveAttribute(
     'href',
     'https://www.youtube.com/@koreanzombie',
@@ -74,6 +86,7 @@ test('홍보 기간에는 상단 메뉴 위 배너로 알리고 대회 구간에
     'Ticketlink',
     'NOL Ticket',
     'Open the full fight card',
+    'Official ZFN website',
   )
 })
 

@@ -6,6 +6,7 @@ import { assetSrcset, type FightNight } from '../content'
 
 const props = defineProps<{ event?: FightNight }>()
 const { t, locale } = useI18n()
+const zfnOfficialSite = 'https://zfnofficial.com/'
 const language = computed(() => (locale.value === 'ko' ? 'ko' : 'en'))
 const eventDate = computed(() => {
   if (!props.event) return ''
@@ -88,6 +89,9 @@ const eventDate = computed(() => {
             alt=""
           />
           <span>{{ t('event.fullCard') }}</span>
+        </a>
+        <a class="official-link" :href="zfnOfficialSite" target="_blank" rel="noopener noreferrer">
+          {{ t('event.officialSite') }}
         </a>
       </div>
       <div v-if="!event?.keyVisual" class="event-calendar">
@@ -200,7 +204,8 @@ const eventDate = computed(() => {
   color: var(--event-secondary);
   font: 500 0.88rem/1.3 var(--font-sans);
 }
-.lineup-link {
+.lineup-link,
+.official-link {
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
