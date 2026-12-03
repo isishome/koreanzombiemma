@@ -14,7 +14,7 @@ test('체육관 사진은 갤러리가 가까워지고 가로 화면에 들어�
   await page.goto('./')
   await expect(page.locator('#site-loader')).toBeHidden()
   const photos = page.locator('#gym .gallery-track button')
-  await expect(photos).toHaveCount(13)
+  await expect(photos).toHaveCount(12)
   await expect(photos.locator('img')).toHaveCount(0)
   expect(thumbnails).toEqual([])
   expect(interaction).toEqual([])

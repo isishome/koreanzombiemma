@@ -186,11 +186,15 @@ test('화면 너비와 모션 저감 설정에 따라 탐색과 상담 동작을
     })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
-  await page.locator('#gym').getByRole('button', { name: '로비', exact: true }).focus()
+  await page
+    .locator('#gym')
+    .getByRole('button', { name: '체육관 전경', exact: true })
+    .first()
+    .focus()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(
-    page.locator('#gym').getByRole('button', { name: '로비', exact: true }),
+    page.locator('#gym').getByRole('button', { name: '체육관 전경', exact: true }).first(),
   ).toBeFocused()
 })

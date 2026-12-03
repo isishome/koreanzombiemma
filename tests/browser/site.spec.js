@@ -38,9 +38,12 @@ test('섹션 직접 접속과 새로고침, 메뉴 이동, 뒤로 가기, 언어
 
 test('갤러리 확대, 트레이너 프로필, 시간표 상세', async ({ page }) => {
   await page.goto('gym')
-  const photo = page.locator('#gym').getByRole('button', { name: '로비', exact: true })
+  const photo = page
+    .locator('#gym')
+    .getByRole('button', { name: '체육관 전경', exact: true })
+    .first()
   await photo.click()
-  await expect(page.getByRole('dialog', { name: '로비' }).getByRole('img')).toBeVisible()
+  await expect(page.getByRole('dialog', { name: '체육관 전경' }).getByRole('img')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(photo).toBeFocused()
   await page.locator('#trainer').getByRole('button', { name: '정찬성', exact: true }).click()

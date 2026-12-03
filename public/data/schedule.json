@@ -110,22 +110,22 @@
         "end": "21:30",
         "height": "50",
         "program": {
-          "ko": "크로스핏",
-          "en": "CrossFit"
+          "ko": "휴식 / 자유 수련",
+          "en": "Break Time / Free Training"
         },
-        "bgColor": "#4a148c",
-        "icon": "fitness_center"
+        "bgColor": "#004d40",
+        "icon": "self_improvement"
       },
       {
         "start": "21:30",
         "end": "22:30",
         "height": "100",
         "program": {
-          "ko": "케이지 레슬링 / 그래플링",
-          "en": "Cage Wrestling / Graffling"
+          "ko": "케이지 주짓수",
+          "en": "Cage Jiu-Jitsu"
         },
-        "bgColor": "#3e2723",
-        "icon": "sports_kabaddi"
+        "bgColor": "#b71c1c",
+        "icon": "handshake"
       }
     ],
     "tue": [
@@ -134,8 +134,8 @@
         "end": "12:00",
         "height": "100",
         "program": {
-          "ko": "케이지 레슬링 / 그래플링",
-          "en": "Cage Wrestling / Graffling"
+          "ko": "케이지 레슬링",
+          "en": "Cage Wrestling"
         },
         "bgColor": "#3e2723",
         "icon": "sports_kabaddi"
@@ -167,8 +167,8 @@
         "end": "19:30",
         "height": "100",
         "program": {
-          "ko": "케이지 레슬링 / 그래플링",
-          "en": "Cage Wrestling / Graffling"
+          "ko": "케이지 레슬링",
+          "en": "Cage Wrestling"
         },
         "bgColor": "#3e2723",
         "icon": "sports_kabaddi"
@@ -200,19 +200,19 @@
         "end": "21:30",
         "height": "50",
         "program": {
-          "ko": "크로스핏",
-          "en": "CrossFit"
+          "ko": "휴식 / 자유 수련",
+          "en": "Break Time / Free Training"
         },
-        "bgColor": "#4a148c",
-        "icon": "fitness_center"
+        "bgColor": "#004d40",
+        "icon": "self_improvement"
       },
       {
         "start": "21:30",
         "end": "22:30",
         "height": "100",
         "program": {
-          "ko": "복싱 / 킥복싱",
-          "en": "Boxing / Kick Boxing"
+          "ko": "킥복싱",
+          "en": "Kick Boxing"
         },
         "bgColor": "#0d47a1",
         "icon": "sports_mma"
@@ -282,7 +282,7 @@
           "ko": "복싱",
           "en": "Boxing"
         },
-        "bgColor": "#f57f17",
+        "bgColor": "#0d47a1",
         "icon": "sports_mma"
       },
       {
@@ -290,22 +290,22 @@
         "end": "21:30",
         "height": "50",
         "program": {
-          "ko": "크로스핏",
-          "en": "CrossFit"
+          "ko": "휴식 / 자유 수련",
+          "en": "Break Time / Free Training"
         },
-        "bgColor": "#4a148c",
-        "icon": "fitness_center"
+        "bgColor": "#004d40",
+        "icon": "self_improvement"
       },
       {
         "start": "21:30",
         "end": "22:30",
         "height": "100",
         "program": {
-          "ko": "복싱 / 킥복싱",
-          "en": "Boxing / Kick Boxing"
+          "ko": "케이지 주짓수",
+          "en": "Cage Jiu-Jitsu"
         },
-        "bgColor": "#0d47a1",
-        "icon": "sports_mma"
+        "bgColor": "#b71c1c",
+        "icon": "handshake"
       }
     ],
     "thu": [
@@ -314,8 +314,8 @@
         "end": "12:00",
         "height": "100",
         "program": {
-          "ko": "케이지 레슬링 / 그래플링",
-          "en": "Cage Wrestling / Graffling"
+          "ko": "케이지 레슬링",
+          "en": "Cage Wrestling"
         },
         "bgColor": "#3e2723",
         "icon": "sports_kabaddi"
@@ -347,8 +347,8 @@
         "end": "19:30",
         "height": "100",
         "program": {
-          "ko": "케이지 레슬링 / 그래플링",
-          "en": "Cage Wrestling / Graffling"
+          "ko": "케이지 레슬링",
+          "en": "Cage Wrestling"
         },
         "bgColor": "#3e2723",
         "icon": "sports_kabaddi"
@@ -372,7 +372,7 @@
           "ko": "킥복싱",
           "en": "Kick Boxing"
         },
-        "bgColor": "#424242",
+        "bgColor": "#0d47a1",
         "icon": "sports_martial_arts"
       },
       {
@@ -380,22 +380,22 @@
         "end": "21:30",
         "height": "50",
         "program": {
-          "ko": "크로스핏",
-          "en": "CrossFit"
+          "ko": "휴식 / 자유 수련",
+          "en": "Break Time / Free Training"
         },
-        "bgColor": "#4a148c",
-        "icon": "fitness_center"
+        "bgColor": "#004d40",
+        "icon": "self_improvement"
       },
       {
         "start": "21:30",
         "end": "22:30",
         "height": "100",
         "program": {
-          "ko": "케이지 레슬링 / 그래플링",
-          "en": "Cage Wrestling / Graffling"
+          "ko": "복싱",
+          "en": "Boxing"
         },
-        "bgColor": "#3e2723",
-        "icon": "sports_kabaddi"
+        "bgColor": "#424242",
+        "icon": "sports_martial_arts"
       }
     ],
     "fri": [
@@ -470,11 +470,11 @@
         "end": "21:30",
         "height": "50",
         "program": {
-          "ko": "크로스핏",
-          "en": "CrossFit"
+          "ko": "휴식 / 자유 수련",
+          "en": "Break Time / Free Training"
         },
-        "bgColor": "#4a148c",
-        "icon": "fitness_center"
+        "bgColor": "#004d40",
+        "icon": "self_improvement"
       },
       {
         "start": "21:30",

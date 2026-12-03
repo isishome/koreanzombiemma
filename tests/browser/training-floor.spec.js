@@ -26,7 +26,7 @@ test('종목을 열면 설명과 함께 실린 현장 사진이 키보드와 터
   await firstPhoto.evaluate((image) => image.decode())
   await expect(open.locator('p')).toHaveText(programs[0].desc.ko)
   await expect(section.locator('figcaption:visible')).toHaveText(programs[0].photo.caption.ko)
-  expect(requested.some((path) => /\/gym_(07|10)_/.test(path))).toBe(false)
+  expect(requested.some((path) => /\/gym_(02|04)_/.test(path))).toBe(false)
 
   const jiuJitsu = programs[1]
   const summary = section.locator('summary').filter({ hasText: jiuJitsu.name.ko })
