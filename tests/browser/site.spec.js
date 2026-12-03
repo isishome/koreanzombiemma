@@ -163,15 +163,26 @@ test('조작 요소는 더블 탭 확대를 막고 핀치 확대는 허용한다
   }
 })
 
-test('공유 미리보기 이미지는 메타에 적힌 크기이고 최소 200픽셀이다', async ({ page }) => {
+test('공유 메타는 운영 주소를 가리키고 이미지는 적힌 크기이며 최소 200픽셀이다', async ({
+  page,
+}) => {
   await page.goto('./')
+  // 시험 배포에서 열어도 공유 결과는 운영 사이트를 가리킨다.
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+    'content',
+    'http://koreanzombiemma.com/',
+  )
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    'http://koreanzombiemma.com/images/og.jpg',
+  )
   const width = Number(
     await page.locator('meta[property="og:image:width"]').getAttribute('content'),
   )
   const height = Number(
     await page.locator('meta[property="og:image:height"]').getAttribute('content'),
   )
-  // 메타의 주소는 배포 서버를 가리키므로 같은 파일을 미리보기 서버에서 읽는다.
+  // 메타의 주소는 운영 서버를 가리키므로 같은 파일을 미리보기 서버에서 읽는다.
   const size = await page.evaluate(async () => {
     const image = new Image()
     image.src = 'images/og.jpg'
