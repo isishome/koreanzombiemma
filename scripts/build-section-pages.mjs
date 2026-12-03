@@ -1,6 +1,8 @@
 import { copyFile, mkdir } from 'node:fs/promises'
 
-const dist = new URL('../dist/', import.meta.url)
+// 산출 폴더를 인자로 받는다. 운영 빌드는 dist-root, 기본 빌드는 dist를 쓴다.
+const outDir = process.argv[2] ?? 'dist'
+const dist = new URL(`../${outDir}/`, import.meta.url)
 const entry = new URL('index.html', dist)
 const sections = [
   'koreanzombie',

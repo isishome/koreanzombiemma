@@ -20,7 +20,7 @@ Vue Router로 섹션을 이동하고 vue-i18n이 한국어와 영어 메시지�
 
 ## 경로와 환경
 
-개발 서버는 `/`, 배포 빌드는 `/koreanzombiemma/`를 기준으로 한다. HTML, JSON, 번들, 사진, 아이콘과 영상은 이 경로 아래에서 열려야 한다. 빌드는 알려진 섹션별 디렉터리에 앱의 진입 HTML을 복사한다. 정적 서버는 디렉터리 인덱스나 SPA 재작성을 통해 직접 접속을 지원한다. 운영 서버의 재작성 설정은 실제 호스팅 환경에서 확인한다. 빌드 산출물은 `dist/`에만 쓴다. 이관 전 소스와 빌드 사본은 저장소에서 정리했고 커밋 `d8eae54`에 남아 있다. [기술 결정](decisions/001-vue-migration.md)
+개발 서버는 `/`를 기준으로 한다. 배포 빌드는 두 가지다. 기본 빌드는 시험 배포(`https://isishome.github.io/koreanzombiemma/`)용으로 `/koreanzombiemma/`를 기준으로 `dist/`에 쓴다. 운영 빌드는 운영 도메인(`http://koreanzombiemma.com/`) 루트용으로 Vite의 `root` 모드에서 `/`를 기준으로 `dist-root/`에 쓴다. 브라우저 테스트가 `dist/`를 쓰므로 두 산출물을 나눈다. HTML, JSON, 번들, 사진, 아이콘과 영상은 각 기준 경로 아래에서 열려야 한다. 공유 메타(`og:url`, `og:image`)는 어느 빌드든 운영 주소를 가리킨다. 빌드는 알려진 섹션별 디렉터리에 앱의 진입 HTML을 복사한다. 정적 서버는 디렉터리 인덱스나 SPA 재작성을 통해 직접 접속을 지원한다. 운영 서버의 재작성 설정은 실제 호스팅 환경에서 확인한다. 빌드 산출물은 `dist/`와 `dist-root/`에만 쓴다. 이관 전 소스와 빌드 사본은 저장소에서 정리했고 커밋 `d8eae54`에 남아 있다. [기술 결정](decisions/001-vue-migration.md)
 
 ## 실행과 검증 명령
 
@@ -34,8 +34,10 @@ Vue Router로 섹션을 이동하고 vue-i18n이 한국어와 영어 메시지�
 | `npm run lint` | 소스 자동 수정 없이 린트 검사 |
 | `npm test` | 앱 동작 단위 검사 |
 | `npm run format:check` | 소스 자동 수정 없이 서식 검사 |
-| `npm run build` | 배포 빌드 |
-| `npm run preview` | 빌드를 로컬에서 미리보기 |
+| `npm run build` | 시험 배포용 빌드(`/koreanzombiemma/`, `dist/`) |
+| `npm run build:root` | 운영 도메인 루트용 빌드(`/`, `dist-root/`) |
+| `npm run preview` | 시험 배포용 빌드를 로컬에서 미리보기 |
+| `npm run preview:root` | 운영 빌드를 4174번 포트 루트 경로에서 미리보기 |
 | `npm run test:e2e` | 브라우저에서 사용자 흐름 검증 |
 | `npm run storybook` | 6006번 포트에서 공용 컴포넌트의 스토리 실행 |
 | `npm run build-storybook` | `storybook-static/`에 Storybook 정적 사이트 생성 |

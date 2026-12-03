@@ -95,15 +95,20 @@ const staticGymDetails = {
   },
 }
 
-export default defineConfig(({ command, isPreview }) => {
-  const base = command === 'build' || isPreview ? '/koreanzombiemma/' : '/'
+// 시험 배포(GitHub Pages)는 /koreanzombiemma/ 아래, 운영 배포는 도메인 루트에서 열린다.
+// 운영 빌드는 `--mode root`로 만들고, 브라우저 테스트가 쓰는 dist/와 섞이지 않게 따로 둔다.
+export default defineConfig(({ command, mode, isPreview }) => {
+  const isDevServer = command === 'serve' && !isPreview
+  const isRootDeploy = mode === 'root'
+  const base = isDevServer || isRootDeploy ? '/' : '/koreanzombiemma/'
+  const outDir = isRootDeploy ? './dist-root' : './dist'
   return {
     root: fromRoot('./app'),
     publicDir: fromRoot('./public'),
     base,
     plugins: [startSiteData(base), staticGymDetails, brandEntrance, vue(), tailwindcss()],
     build: {
-      outDir: fromRoot('./dist'),
+      outDir: fromRoot(outDir),
       emptyOutDir: true,
     },
   }

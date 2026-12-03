@@ -10,7 +10,9 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build && node scripts/build-section-pages.mjs",
+    "build:root": "vite build --mode root && node scripts/build-section-pages.mjs dist-root",
     "preview": "vite preview --port 4173",
+    "preview:root": "vite preview --mode root --port 4174",
     "typecheck": "vue-tsc --noEmit",
     "lint": "eslint app tests .storybook scripts/build-section-pages.mjs *.js",
     "lint:fix": "npm run lint -- --fix",
