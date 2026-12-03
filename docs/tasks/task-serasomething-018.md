@@ -27,6 +27,6 @@
 - 프로젝트 루트에서 `npm run typecheck`, `npm run lint`, `npm test`, `npm run format:check`, `npm run build`, `npm run build:root`가 통과했다(`logs/site-sync/root-static.log`). `docs/ARCHITECTURE.md` 변경에 따라 `scripts/Verify-Starter.ps1`, `scripts/Test-VerifyStarter.ps1`도 통과했다.
 - `dist-root/index.html`에 `/koreanzombiemma/` 참조가 없고, 구간 디렉터리 9개가 생성됐다.
 - `PLAYWRIGHT_CHANNEL=chrome`으로 `npm run test:e2e` 106건이 통과했다(`logs/site-sync/root-e2e.log`). 기본 빌드는 회귀가 없다.
-- 운영 빌드를 루트 경로 미리보기로 열어 데스크톱·모바일에서 첫 화면과 구간 직접 접속 8곳의 제목 노출, 요청 실패 0건, 깨진 이미지 0건, `/koreanzombiemma/` 요청 0건, 언어 쿠키 경로 `/`와 새로고침 후 언어 유지를 확인했다(`logs/site-sync/root-runtime.log`).
+- 운영 빌드를 루트 경로 미리보기로 열어 데스크톱·모바일에서 첫 화면과 구간 직접 접속 5곳의 요청 실패 0건, 깨진 이미지 0건, `/koreanzombiemma/` 요청 0건, 언어 쿠키 경로 `/`와 새로고침 후 언어 유지를 확인했다. 모바일(390px)에서 구간 직접 접속 8곳 모두 해당 구간 제목이 화면 안에 보였다(`logs/site-sync/root-runtime.log`).
 - 정적 검사 직후와 완료 직전에 변경 파일 7개의 SHA-256이 일치했다(`logs/site-sync/root-fingerprint.txt`).
 - 자동 브라우저 테스트는 기본 빌드만 대상으로 한다. 운영 빌드는 배포 전에 `npm run build:root` 후 `npm run preview:root`로 위 항목을 확인한다.
